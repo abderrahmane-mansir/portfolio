@@ -1,0 +1,35 @@
+import { ContactCard } from "@/components/contact/contact-card";
+import { Hero } from "@/components/hero/hero";
+import { Projects } from "@/components/projects/projects";
+import { ThemeAwareGradient } from "@/components/shaders/theme-aware-gradient";
+import { createMetadata, siteConfig } from "@/lib/metadata";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+
+export const metadata: Metadata = createMetadata({
+  title: "Home",
+  description: `Welcome to ${siteConfig.name}. ${siteConfig.description}`,
+  path: "/",
+});
+
+export default function HomePage(): ReactNode {
+  return (
+    <main
+      id="main-content"
+      className="relative isolate flex flex-1 flex-col gap-20 sm:gap-28"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[600px] overflow-hidden opacity-70"
+      >
+        <ThemeAwareGradient />
+      </div>
+      <div className="relative z-10 flex flex-1 flex-col gap-20 sm:gap-28">
+        <Hero />
+        <Projects withHeadline viewMoreVisible />
+        <ContactCard />
+        <div className="h-12 sm:h-16" />
+      </div>
+    </main>
+  );
+}

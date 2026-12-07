@@ -2,7 +2,7 @@ import { Nav } from "@/components/layout/nav";
 import { PageBackdrop } from "@/components/layout/page-backdrop";
 import { Providers } from "@/components/layout/providers";
 import { SkipToContent } from "@/components/layout/skip-to-content";
-import { ThemeSplashCursor } from "@/components/shaders/theme-splash-cursor";
+import { ThemeGlowCursor } from "@/components/shaders/theme-glow-cursor";
 import { baseMetadata } from "@/lib/metadata";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
@@ -85,7 +85,7 @@ export default function RootLayout({
           <SkipToContent />
           <PageBackdrop />
           <Nav />
-          <ThemeSplashCursor />
+          <ThemeGlowCursor />
           {children}
         </Providers>
       </body>

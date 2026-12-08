@@ -27,10 +27,8 @@ export function Hero(): ReactNode {
               , I&rsquo;m Abderrahmane MANSIR
             </p>
 
-            <h1
-              aria-label="AI Engineer"
-              className="text-foreground text-[2.25rem] leading-[1.05] font-medium tracking-tight md:text-[2.5rem] lg:text-[3.65rem]"
-            >
+            <h1 className="text-foreground text-[2.25rem] leading-[1.05] font-medium tracking-tight md:text-[2.5rem] lg:text-[3.65rem]">
+              <span className="sr-only">Abderrahmane MANSIR — AI Engineer</span>
               <ThemeTechText
                 text="AI Engineer"
                 className="block h-[1.05em] w-[6.8em] max-w-full whitespace-nowrap"
@@ -52,7 +50,7 @@ export function Hero(): ReactNode {
                 <PortraitMorph
                   srcA={PORTRAIT_SRC}
                   srcB={PORTRAIT_HOVER_SRC}
-                  alt="Abderrahmane portrait"
+                  alt="Abderrahmane MANSIR — AI Engineer portrait"
                 />
               </div>
             </div>

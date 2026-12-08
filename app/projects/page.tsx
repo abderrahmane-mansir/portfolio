@@ -9,7 +9,8 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
   title: "Projects",
-  description: "Selected work and case studies.",
+  description:
+    "Selected AI engineering projects, agentic workflows, and intelligent systems built by Abderrahmane MANSIR (MANSIR).",
   path: "/projects",
 });
 

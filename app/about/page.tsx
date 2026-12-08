@@ -6,19 +6,26 @@ import { Stack } from "@/components/about/stack";
 import { ContactCard } from "@/components/contact/contact-card";
 import { FadeIn } from "@/components/ui/motion-primitives";
 import { createMetadata } from "@/lib/metadata";
+import { getProfilePageJsonLd } from "@/lib/structured-data";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
   title: "About",
   description:
-    "About Abderrahmane Mansir — AI Engineer designing workflows and intelligent systems.",
+    "About Abderrahmane MANSIR (MANSIR) — AI Engineer designing reliable workflows, agentic systems, and applied AI software.",
   path: "/about",
 });
 
 export default function AboutPage(): ReactNode {
   return (
     <main id="main-content" className="flex flex-1 flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(getProfilePageJsonLd()),
+        }}
+      />
       <section className="mx-auto w-full max-w-312 pt-40 sm:pt-56">
         <PolaroidStrip />
       </section>

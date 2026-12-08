@@ -7,8 +7,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
-  title: "Home",
-  description: `Welcome to ${siteConfig.name}. ${siteConfig.description}`,
+  absoluteTitle: `${siteConfig.name} (${siteConfig.shortName}) — ${siteConfig.role}`,
+  description: siteConfig.description,
   path: "/",
 });
 

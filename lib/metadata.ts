@@ -5,38 +5,56 @@ const siteUrl =
   "https://abderrahmane-mansir.vercel.app";
 
 export const siteConfig = {
-  name: "Abderrahmane Mansir",
+  name: "Abderrahmane MANSIR",
+  shortName: "MANSIR",
+  role: "AI Engineer",
   description:
-    "AI Engineer designing workflows and building intelligent systems.",
+    "Official portfolio of Abderrahmane MANSIR (MANSIR) — AI Engineer designing workflows and building intelligent systems, agentic pipelines, and applied AI software.",
   url: siteUrl,
+  email: "mansir.0.abderrahmane@gmail.com",
+  image: "/My_Profile.webp",
+  sameAs: ["https://github.com/abderrahmane-mansir"],
   authors: [
     {
-      name: "Abderrahmane Mansir",
+      name: "Abderrahmane MANSIR",
       url: "https://github.com/abderrahmane-mansir",
     },
   ],
   keywords: [
+    "Abderrahmane MANSIR",
     "Abderrahmane Mansir",
+    "MANSIR",
+    "Mansir AI Engineer",
+    "Abderrahmane MANSIR portfolio",
     "AI Engineer",
     "Intelligent Systems",
     "Agentic Workflows",
-    "Machine Learning",
-    "Next.js",
-    "TypeScript",
+    "LLM Orchestration",
+    "RAG Systems",
+    "Machine Learning Engineer",
   ],
 } as const;
+
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
 export const baseMetadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: siteConfig.name,
+    default: `${siteConfig.name} — ${siteConfig.role}`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  applicationName: `${siteConfig.name} Portfolio`,
   keywords: [...siteConfig.keywords],
   authors: [...siteConfig.authors],
   creator: siteConfig.name,
   publisher: siteConfig.name,
+  category: "technology",
+  ...(googleVerification && {
+    verification: {
+      google: googleVerification,
+    },
+  }),
   robots: {
     index: true,
     follow: true,
@@ -52,16 +70,19 @@ export const baseMetadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    type: "website",
+    type: "profile",
+    firstName: "Abderrahmane",
+    lastName: "MANSIR",
+    username: "abderrahmane-mansir",
     locale: "en_US",
     url: siteConfig.url,
-    title: siteConfig.name,
+    title: `${siteConfig.name} — ${siteConfig.role}`,
     description: siteConfig.description,
     siteName: siteConfig.name,
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.name,
+    title: `${siteConfig.name} — ${siteConfig.role}`,
     description: siteConfig.description,
   },
   manifest: "/site.webmanifest",
@@ -69,28 +90,37 @@ export const baseMetadata: Metadata = {
 
 export function createMetadata({
   title,
+  absoluteTitle,
   description,
   path = "/",
   image,
   noIndex = false,
 }: {
   title?: string;
+  absoluteTitle?: string;
   description?: string;
   path?: string;
   image?: string;
   noIndex?: boolean;
 }): Metadata {
   const url = `${siteConfig.url}${path}`;
+  const resolvedTitle =
+    absoluteTitle ?? (title ? `${title} | ${siteConfig.name}` : siteConfig.name);
+  const resolvedDescription = description ?? siteConfig.description;
 
   return {
-    title,
-    description,
+    ...(absoluteTitle
+      ? { title: { absolute: absoluteTitle } }
+      : title
+        ? { title }
+        : {}),
+    description: resolvedDescription,
     alternates: {
       canonical: path,
     },
     openGraph: {
-      title: title ?? siteConfig.name,
-      description: description ?? siteConfig.description,
+      title: resolvedTitle,
+      description: resolvedDescription,
       url,
       ...(image && {
         images: [
@@ -98,14 +128,14 @@ export function createMetadata({
             url: image,
             width: 1200,
             height: 630,
-            alt: title ?? siteConfig.name,
+            alt: resolvedTitle,
           },
         ],
       }),
     },
     twitter: {
-      title: title ?? siteConfig.name,
-      description: description ?? siteConfig.description,
+      title: resolvedTitle,
+      description: resolvedDescription,
       ...(image && { images: [image] }),
     },
     ...(noIndex && {

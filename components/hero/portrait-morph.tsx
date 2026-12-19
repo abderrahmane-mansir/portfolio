@@ -184,6 +184,20 @@ export function PortraitMorph({
     const mesh = new Mesh(gl, { geometry, program });
     mesh.setParent(scene);
 
+    let raf = 0;
+    let last = performance.now();
+    let time = 0;
+    let running = true;
+    let loaded = false;
+    let presented = false;
+    let visible = true;
+
+    function wake() {
+      if (!running || !loaded || !visible || document.hidden || raf) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+
     const resize = () => {
       const w = container.clientWidth;
       const h = container.clientHeight;
@@ -194,18 +208,22 @@ export function PortraitMorph({
         w * renderer.dpr,
         h * renderer.dpr,
       ];
+      wake();
     };
     const ro = new ResizeObserver(resize);
     ro.observe(container);
     resize();
 
-    let raf = 0;
-    let last = performance.now();
-    let time = 0;
-    let running = true;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      wake();
+    });
+    observer.observe(container);
+    document.addEventListener("visibilitychange", wake);
 
-    const tick = () => {
-      if (!running) return;
+    function tick() {
+      raf = 0;
+      if (!running || !visible || document.hidden) return;
       const now = performance.now();
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
@@ -216,6 +234,8 @@ export function PortraitMorph({
       const k = 1 - Math.exp(-stiffness * dt);
       progressRef.current += (target - progressRef.current) * k;
 
+      // Finish on an exact endpoint and leave the final frame on screen.
+      if (Math.abs(target - progressRef.current) < 0.001) progressRef.current = target;
       program.uniforms.uTime.value = time;
       program.uniforms.uProgress.value = progressRef.current;
       program.uniforms.uOrigin.value = originRef.current;
@@ -223,17 +243,22 @@ export function PortraitMorph({
       program.uniforms.uImageSize.value = imageSize;
 
       renderer.render({ scene });
-      raf = requestAnimationFrame(tick);
-    };
+      if (!presented) {
+        presented = true;
+        setReady(true);
+      }
+      if (progressRef.current !== target) raf = requestAnimationFrame(tick);
+    }
 
     Promise.all([loadImage(srcA, texA), loadImage(srcB, texB)])
       .then(() => {
-        setReady(true);
+        if (!running) return;
+        loaded = true;
         last = performance.now();
         tick();
       })
       .catch(() => {
-        setReady(false);
+        if (running) setReady(false);
       });
 
     const computeEdgeDirection = (x: number, y: number): [number, number] => {
@@ -256,6 +281,7 @@ export function PortraitMorph({
       directionRef.current = computeEdgeDirection(x, y);
       lastPointerRef.current = { x, y, t: performance.now() };
       hoverRef.current = true;
+      wake();
     };
     const onPointerLeave = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect();
@@ -267,6 +293,7 @@ export function PortraitMorph({
         number,
       ];
       hoverRef.current = false;
+      wake();
     };
     const onPointerMove = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect();
@@ -292,6 +319,8 @@ export function PortraitMorph({
       running = false;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", wake);
       container.removeEventListener("pointerenter", onPointerEnter);
       container.removeEventListener("pointerleave", onPointerLeave);
       container.removeEventListener("pointermove", onPointerMove);

@@ -139,7 +139,7 @@ const ParticleText = ({
     let height = 0;
     let dpr = 1;
     let last = 0;
-    let visible = true;
+    let visible = false;
     let alive = true;
     let colorKey = "";
     let palette = [];
@@ -578,7 +578,7 @@ const ParticleText = ({
 
     const frame = (now) => {
       raf = 0;
-      if (!alive) return;
+      if (!alive || !visible) return;
       const s = settingsRef.current;
       if (s) {
         const key = layoutKey(s);
@@ -843,14 +843,20 @@ const ParticleText = ({
     canvas.addEventListener("click", handleClick);
 
     const resizeObserver = new ResizeObserver(() => {
-      if (sizeKey() !== requestedSize) queueSample(false);
+      if (visible && sizeKey() !== requestedSize) queueSample(false);
     });
     resizeObserver.observe(container);
 
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (!visible) {
+        if (sampleFrame) cancelAnimationFrame(sampleFrame);
+        sampleFrame = 0;
+        return;
+      }
+      if (sizeKey() !== requestedSize) sampleText();
       wake();
-    });
+    }, { rootMargin: "160px 0px" });
     intersectionObserver.observe(container);
 
     const themeObserver = new MutationObserver(wake);
@@ -863,8 +869,6 @@ const ParticleText = ({
     }
     const schemeQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
     schemeQuery?.addEventListener?.("change", wake);
-
-    sampleText();
 
     return () => {
       alive = false;

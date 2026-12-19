@@ -175,7 +175,9 @@ const TechText = ({
       image.addEventListener('contextrestored', invalidateLayout);
       image.width = Math.max(1, Math.ceil(w * dpr));
       image.height = Math.max(1, Math.ceil(h * dpr));
-      const c = image.getContext('2d');
+      // Only the assembly's temporary fill masks are read back as pixels.
+      const readMask = !stroke && s.intro === 'assemble' && !reducedMotion;
+      const c = image.getContext('2d', readMask ? { willReadFrequently: true } : undefined);
       if (!c) return { image, left, top };
       c.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
       setFont(c, s, view.size);
@@ -218,7 +220,7 @@ const TechText = ({
       if (key === layoutKey && word) return word;
       layoutKey = key;
       const wanted = fontFor(s, 64);
-      if (document.fonts && wanted !== requestedFont) {
+      if (document.fonts && wanted !== requestedFont && !document.fonts.check(wanted, s.text)) {
         requestedFont = wanted;
         document.fonts.load(wanted, s.text).then(invalidateLayout, invalidateLayout);
       }
@@ -843,8 +845,17 @@ const TechText = ({
       } else if (guideAlpha > 0.005) {
         drawLines(s, view, accent, guideAlpha * 0.6, () => 1);
       }
+      let preparedMask = false;
       glyphs.forEach((glyph, i) => {
         if (introducing && introKind === 'assemble') {
+          // No cells move before 0.03. Spread mask reads across the lead-in.
+          if (progress < 0.03) {
+            if (!glyph.cells && !preparedMask) {
+              ensureCells(glyph, view);
+              preparedMask = true;
+            }
+            return;
+          }
           ensureCells(glyph, view);
           if (progress < glyph.assembled) {
             drawAssembling(glyph, progress, accent);

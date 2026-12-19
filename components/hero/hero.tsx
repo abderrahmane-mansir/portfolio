@@ -1,19 +1,26 @@
+import { getImageProps } from "next/image";
 import type { ReactNode } from "react";
 
 import { HeroCtas } from "./hero-ctas";
-import { FadeIn, ScaleUnblur } from "@/components/ui/motion-primitives";
+import { ScaleUnblur } from "@/components/ui/motion-primitives";
 import { PortraitMorph } from "./portrait-morph";
 import { ThemeTechText } from "@/components/shaders/theme-tech-text";
 
 const PORTRAIT_SRC = "/My_Profile.webp";
-const PORTRAIT_HOVER_SRC = "/My_Image.webp";
+// Request a display-sized texture through Next while preserving the original.
+const PORTRAIT_HOVER_SRC = getImageProps({
+  src: "/My_Image.webp",
+  alt: "",
+  width: 600,
+  height: 600,
+}).props.src;
 
 export function Hero(): ReactNode {
   return (
     <section className="relative w-full">
       <div className="mx-auto w-full max-w-275 px-6 pt-44 pb-24 sm:px-10 sm:pt-56 sm:pb-32">
         <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-8">
-          <FadeIn className="flex flex-col gap-4">
+          <div className="hero-copy flex flex-col gap-4">
             <p className="text-foreground text-[20px] leading-tight font-medium tracking-tight">
               Hey
               <img
@@ -42,7 +49,7 @@ export function Hero(): ReactNode {
             </p>
 
             <HeroCtas />
-          </FadeIn>
+          </div>
 
           <ScaleUnblur className="flex justify-stretch md:justify-end">
             <div className="border-foreground/8 bg-background relative aspect-square w-full overflow-hidden rounded-4xl border p-1.5 shadow-sm md:max-w-105">

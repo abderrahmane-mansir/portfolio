@@ -1,33 +1,34 @@
 import type { ReactNode } from "react";
 import {
   BrainCircuit,
-  Languages,
-  ScanSearch,
-  Cable,
-  CodeXml,
-  Box,
-  PenTool,
+  Code2,
+  Cpu,
+  Database,
+  Server,
+  Container,
+  LayoutTemplate,
   Trophy,
 } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { PlushTiles } from "./plush-tiles";
+import { SkillsBackdrop } from "./skills-backdrop";
 
 const SKILLS = [
   [
-    "Machine learning",
-    BrainCircuit,
+    "Natural Language Processing",
+    Code2,
     "-rotate-6 -translate-y-1 max-[410px]:-translate-x-6",
   ],
   [
-    "Moroccan Darija NLP",
-    Languages,
+    "AI Engineering & LLMs",
+    Cpu,
     "rotate-4 translate-y-1 max-[410px]:translate-x-5",
   ],
-  ["RAG evaluation", ScanSearch, "rotate-5"],
-  ["REST APIs", Cable, "-rotate-8 translate-y-1"],
-  ["3D simulation", Box, "rotate-3 -translate-y-1"],
-  ["Web development", CodeXml, "rotate-4 translate-y-1"],
-  ["Graphic design", PenTool, "-rotate-6"],
+  ["Machine Learning & Deep Learning", BrainCircuit, "rotate-5"],
+  ["Data Engineering & Analytics", Database, "-rotate-8 translate-y-1"],
+  ["Backend & API Development", Server, "rotate-3 -translate-y-1"],
+  ["MLOps, Cloud & DevOps", Container, "rotate-4 translate-y-1"],
+  ["Frontend & Visualization", LayoutTemplate, "-rotate-6"],
 ] as const;
 
 // Local provider marks from Simple Icons (https://simpleicons.org).
@@ -65,30 +66,33 @@ const CERTIFICATES = [
 export function Skills(): ReactNode {
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="text-foreground text-[15px] font-semibold tracking-tight">
-        What I do
-      </h3>
-      <ul
-        className="flex flex-wrap items-center justify-center gap-x-3 gap-y-5 px-3 py-7"
-        data-disable-splash-cursor
-      >
-        {SKILLS.map(([skill, Icon, pose]) => (
-          <li
-            key={skill}
-            className={`relative focus-within:z-10 hover:z-10 ${pose}`}
-          >
-            <GlassButton
-              tint={0}
-              size="lg"
-              icon={<Icon aria-hidden />}
-              iconPosition="start"
-              className="text-foreground! px-4! tracking-tight max-sm:gap-1.5! max-sm:px-3! max-sm:text-[13px]!"
+      <div className="relative">
+        <SkillsBackdrop />
+        <h3 className="text-foreground text-[15px] font-semibold tracking-tight">
+          What I do
+        </h3>
+        <ul
+          className="flex flex-wrap items-center justify-center gap-x-3 gap-y-5 px-3 py-7"
+          data-disable-splash-cursor
+        >
+          {SKILLS.map(([skill, Icon, pose]) => (
+            <li
+              key={skill}
+              className={`relative focus-within:z-10 hover:z-10 ${pose}`}
             >
-              {skill}
-            </GlassButton>
-          </li>
-        ))}
-      </ul>
+              <GlassButton
+                tint={0}
+                size="lg"
+                icon={<Icon aria-hidden />}
+                iconPosition="start"
+                className="text-foreground! px-4! tracking-tight max-sm:gap-1.5! max-sm:px-3! max-sm:text-[13px]!"
+              >
+                {skill}
+              </GlassButton>
+            </li>
+          ))}
+        </ul>
+      </div>
       <h3 className="mt-6 text-[15px] font-semibold tracking-tight">
         Certificates
       </h3>

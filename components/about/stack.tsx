@@ -14,16 +14,25 @@ type Chip = {
 
 const CHIPS: Chip[] = [
   { label: "Python", slug: "python", bg: "#3776AB", fg: "#ffffff" },
-  { label: "PyTorch", slug: "pytorch", bg: "#EE4C2C", fg: "#ffffff" },
-  { label: "Flask", slug: "flask", bg: "#171717", fg: "#ffffff" },
-  { label: "scikit-learn", slug: "scikitlearn", bg: "#175979", fg: "#ffffff" },
-  { label: "TensorFlow", slug: "tensorflow", bg: "#ffb22a", fg: "#171717" },
   { label: "JavaScript", slug: "javascript", bg: "#F7DF1E", fg: "#171717" },
-  { label: "Three.js", slug: "threedotjs", bg: "#1f1f1f", fg: "#ffffff" },
-  { label: "React", slug: "react", bg: "#126579", fg: "#ffffff" },
-  { label: "Blender", slug: "blender", bg: "#b54800", fg: "#ffffff" },
+  { label: "TypeScript", slug: "typescript", bg: "#3178C6", fg: "#ffffff" },
+  { label: "PHP", slug: "php", bg: "#777BB4", fg: "#ffffff" },
+  { label: "PyTorch", slug: "pytorch", bg: "#EE4C2C", fg: "#ffffff" },
+  { label: "TensorFlow", slug: "tensorflow", bg: "#ffb22a", fg: "#171717" },
+  { label: "Hugging Face", slug: "huggingface", bg: "#FFD21E", fg: "#171717" },
+  { label: "LangChain", slug: "langchain", bg: "#1C3C3C", fg: "#ffffff" },
+  { label: "scikit-learn", slug: "scikitlearn", bg: "#175979", fg: "#ffffff" },
+  { label: "NumPy", slug: "numpy", bg: "#013243", fg: "#ffffff" },
   { label: "pandas", slug: "pandas", bg: "#150458", fg: "#ffffff" },
+  { label: "PostgreSQL", slug: "postgresql", bg: "#4169E1", fg: "#ffffff" },
+  { label: "FastAPI", slug: "fastapi", bg: "#009688", fg: "#ffffff" },
+  { label: "Django", slug: "django", bg: "#092E20", fg: "#ffffff" },
+  { label: "Flask", slug: "flask", bg: "#171717", fg: "#ffffff" },
+  { label: "Docker", slug: "docker", bg: "#2496ED", fg: "#ffffff" },
   { label: "Git", slug: "git", bg: "#b43927", fg: "#ffffff" },
+  { label: "React", slug: "react", bg: "#126579", fg: "#ffffff" },
+  { label: "Tailwind CSS", slug: "tailwindcss", bg: "#06B6D4", fg: "#171717" },
+  { label: "Three.js", slug: "threedotjs", bg: "#1f1f1f", fg: "#ffffff" },
 ];
 
 const CHIP_RADIUS = 14;

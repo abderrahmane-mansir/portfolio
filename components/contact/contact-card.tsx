@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ContactCardCtas } from "./contact-card-ctas";
+import { ContactShards } from "./contact-shards";
 import { ContactRelay } from "./contact-relay";
 import { FadeIn } from "@/components/ui/motion-primitives";
 import { siteConfig } from "@/lib/metadata";
@@ -23,12 +24,13 @@ export function ContactCard(): ReactNode {
                 <ContactCardCtas />
               </div>
 
-              <div className="border-foreground/8 flex min-w-0 flex-col gap-5 rounded-[1.1rem] border bg-background px-3 pt-5 pb-3 sm:px-5 sm:pt-6 sm:pb-4">
+              <div className="border-foreground/8 relative isolate flex min-w-0 overflow-hidden flex-col gap-5 rounded-[1.1rem] border bg-background px-3 pt-5 pb-3 sm:px-5 sm:pt-6 sm:pb-4">
+                <ContactShards />
                 <ContactRelay
                   email={siteConfig.email}
                   github={siteConfig.sameAs[0]}
                 />
-                <small className="text-foreground/60 self-end text-right text-[11px] leading-4 tracking-tight">
+                <small className="text-foreground/80 bg-background/45 self-end rounded-full px-2 py-0.5 backdrop-blur-md text-right text-[11px] leading-4 tracking-tight">
                   &copy; 2026 Abderrahmane Mansir
                 </small>
               </div>

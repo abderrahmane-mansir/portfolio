@@ -1,8 +1,7 @@
 .relay {
-  --card: light-dark(#fff, #19191b);
+  --card: light-dark(#ffffff80, #19192187);
   --shadow:
-    0 0 0 1px light-dark(#14142110, #ffffff09),
-    0 2px 6px light-dark(#14142109, transparent);
+    inset 0 1px 1px #ffffff75, inset 0 -1px 2px #ffffff18, 0 4px 14px #22134416;
   container-type: inline-size;
   display: flex;
   align-items: center;
@@ -16,7 +15,15 @@
 
 .source,
 .option {
-  background: var(--card);
+  background-color: var(--card);
+  background-image: linear-gradient(
+    125deg,
+    #ffffff29,
+    transparent 50%,
+    #ffffff0d
+  );
+  border: 1px solid light-dark(#ffffffb8, #ffffff35);
+  backdrop-filter: blur(12px) saturate(155%);
   box-shadow: var(--shadow);
 }
 
@@ -54,7 +61,8 @@
 }
 
 .option[data-active="true"] {
-  background: color-mix(in srgb, var(--card), var(--tint) 11%);
+  background-color: color-mix(in srgb, var(--card), var(--tint) 12%);
+  border-color: color-mix(in srgb, white 56%, var(--tint) 24%);
 }
 
 .mark {
@@ -74,7 +82,7 @@
 .task {
   display: block;
   margin-top: 1px;
-  color: light-dark(#606066, #b4b4bd);
+  color: light-dark(#45434e, #e2dfed);
   font-size: 12px;
   font-weight: 400;
   line-height: 16px;

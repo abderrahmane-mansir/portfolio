@@ -139,7 +139,7 @@ const ParticleText = ({
     let height = 0;
     let dpr = 1;
     let last = 0;
-    let visible = true;
+    let visible = false;
     let alive = true;
     let colorKey = "";
     let palette = [];
@@ -578,7 +578,7 @@ const ParticleText = ({
 
     const frame = (now) => {
       raf = 0;
-      if (!alive) return;
+      if (!alive || !visible || document.hidden) return;
       const s = settingsRef.current;
       if (s) {
         const key = layoutKey(s);
@@ -593,7 +593,7 @@ const ParticleText = ({
     };
 
     function wake() {
-      if (raf || !visible || !alive) return;
+      if (raf || !visible || !alive || document.hidden) return;
       last = 0;
       raf = requestAnimationFrame(frame);
     }
@@ -601,7 +601,7 @@ const ParticleText = ({
 
     const sampleText = async () => {
       const s = settingsRef.current;
-      if (!s) return;
+      if (!s || !visible || document.hidden) return;
       const currentBuild = ++buildId;
       const rect = container.getBoundingClientRect();
       const nextWidth = Math.floor(rect.width);
@@ -843,13 +843,30 @@ const ParticleText = ({
     canvas.addEventListener("click", handleClick);
 
     const resizeObserver = new ResizeObserver(() => {
-      if (sizeKey() !== requestedSize) queueSample(false);
+      if (visible && sizeKey() !== requestedSize) queueSample(false);
     });
     resizeObserver.observe(container);
 
+    let inView = false;
+    let pausedAt = 0;
+    const syncVisibility = () => {
+      const next = inView && !document.hidden;
+      if (next === visible) return;
+      visible = next;
+      if (!visible) {
+        pausedAt = performance.now();
+        cancelAnimationFrame(raf);
+        cancelAnimationFrame(sampleFrame);
+        sampleFrame = raf = 0;
+        return;
+      }
+      if (pausedAt && gathering) gatherStart += performance.now() - pausedAt;
+      if (sizeKey() !== requestedSize) queueSample(false);
+      else wake();
+    };
     const intersectionObserver = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      wake();
+      inView = entry.isIntersecting;
+      syncVisibility();
     });
     intersectionObserver.observe(container);
 
@@ -864,7 +881,7 @@ const ParticleText = ({
     const schemeQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
     schemeQuery?.addEventListener?.("change", wake);
 
-    sampleText();
+    document.addEventListener("visibilitychange", syncVisibility);
 
     return () => {
       alive = false;
@@ -872,6 +889,7 @@ const ParticleText = ({
       wakeRef.current = () => {};
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
       themeObserver.disconnect();
       schemeQuery?.removeEventListener?.("change", wake);
       motionQuery?.removeEventListener?.("change", handleReduceMotionChange);

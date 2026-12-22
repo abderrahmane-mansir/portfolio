@@ -1,0 +1,195 @@
+/* The original entrances can run at first paint, before hydration. */
+@keyframes hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes hero-photo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+    filter: blur(20px);
+  }
+}
+
+.portfolio-intro {
+  display: none;
+}
+.greeting-orb {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  margin: 0 2px 0 4px;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.greeting-orb > span {
+  display: block;
+  height: 100%;
+}
+@media (scripting: none) {
+  .greeting-orb,
+  .hero-copy .tech-text {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .greeting-hey {
+    display: inline-block;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html[data-portfolio-intro] .greeting-hey {
+    /* Close the 32px slot and its margins until the orb lands. */
+    transform: translateX(38px);
+  }
+  .hero-copy {
+    animation: hero-copy-in 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero-photo {
+    animation: hero-photo-in 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Use the existing space above the hero. No modal or scroll lock. */
+  html[data-portfolio-intro] .portfolio-intro {
+    display: flex;
+    top: clamp(5.25rem, 12vw, 7rem);
+    align-items: flex-start;
+    gap: 12px;
+    color: var(--foreground);
+    font-size: clamp(13px, 1.2vw, 16px);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    animation: intro-out 0.22s 4.78s forwards;
+  }
+  .intro-copy {
+    animation: intro-in 0.32s ease-out;
+  }
+  .intro-orb {
+    position: relative;
+    flex: none;
+    width: 64px;
+    height: 64px;
+    margin-top: -5px;
+  }
+  .portfolio-intro button {
+    position: absolute;
+    right: 0;
+    min-width: 44px;
+    min-height: 44px;
+    margin-top: -10px;
+    cursor: pointer;
+    font-size: 12px;
+    border-radius: 10px;
+    color: color-mix(in srgb, var(--foreground) 75%, transparent);
+  }
+  .portfolio-intro button:hover {
+    color: var(--foreground);
+  }
+  .intro-question {
+    padding-right: 48px;
+    font-weight: 500;
+  }
+  .intro-reply {
+    display: grid;
+    margin-top: 8px;
+  }
+  .intro-status,
+  .intro-answer {
+    grid-area: 1 / 1;
+  }
+  .intro-status {
+    font-size: clamp(18px, 1.6vw, 20px);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    height: 1.35em;
+    overflow: hidden;
+    opacity: 0.92;
+    animation: intro-status-end 0.14s 1.12s forwards;
+  }
+  .intro-status span {
+    display: block;
+    animation: intro-lines 1.2s ease-in-out forwards;
+  }
+  .intro-answer span {
+    opacity: 0;
+    animation: intro-word 0.12s calc(1.26s + var(--word) * 54ms) forwards;
+  }
+  .intro-status span::after,
+  .intro-answer span:last-child::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 0.95em;
+    vertical-align: -0.12em;
+    background: currentColor;
+    margin-left: 0.18em;
+    animation: intro-caret 0.64s steps(1) infinite;
+  }
+  html[data-portfolio-intro="leaving"] .portfolio-intro {
+    animation: intro-out 0.22s 0.2s forwards;
+  }
+  [data-portfolio-intro="leaving"] .intro-status {
+    visibility: hidden;
+  }
+  [data-portfolio-intro="leaving"] .intro-answer span {
+    animation-delay: calc(var(--word) * 13ms);
+  }
+  @media (max-width: 380px) {
+    html[data-portfolio-intro] .portfolio-intro {
+      gap: 6px;
+      font-size: 12px;
+    }
+  }
+}
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes intro-lines {
+  0%,
+  18% {
+    transform: translateY(0);
+  }
+  25%,
+  43% {
+    transform: translateY(-100%);
+  }
+  50%,
+  68% {
+    transform: translateY(-200%);
+  }
+  75%,
+  100% {
+    transform: translateY(-300%);
+  }
+}
+@keyframes intro-status-end {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-word {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes intro-caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(5px);
+  }
+}

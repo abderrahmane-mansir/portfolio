@@ -521,6 +521,13 @@ const GradientASCII = ({
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+    const signal = (state) => {
+      if (canvas.dataset.frame) return;
+      canvas.dataset.frame = state;
+      performance.mark("portfolio:gradient-" + state);
+      canvas.dispatchEvent(new Event("portfolio:frame"));
+    };
     const gl = canvas?.getContext("webgl2", {
       alpha: true,
       premultipliedAlpha: true,
@@ -528,18 +535,23 @@ const GradientASCII = ({
       depth: false,
       stencil: false,
     });
-    if (!container || !canvas || !gl) return undefined;
+    if (!gl) return signal("unavailable");
 
     const parallel = gl.getExtension("KHR_parallel_shader_compile");
     const field = link(gl, FIELD);
     const halo = link(gl, HALO);
     const blur = link(gl, BLUR);
     const composite = link(gl, COMPOSITE);
-    if (!field || !halo || !blur || !composite) return undefined;
+    if (!field || !halo || !blur || !composite) {
+      for (const item of [field, halo, blur, composite]) {
+        if (item) gl.deleteProgram(item.program);
+      }
+      return signal("unavailable");
+    }
     const programs = [field, halo, blur, composite];
     if (!parallel && !programs.every((item) => resolve(gl, item))) {
       programs.forEach((item) => gl.deleteProgram(item.program));
-      return undefined;
+      return signal("unavailable");
     }
     const vao = gl.createVertexArray();
     const fieldTarget = createTarget(gl, 2);
@@ -596,15 +608,6 @@ const GradientASCII = ({
         gl.getProgramParameter(item.program, parallel.COMPLETION_STATUS_KHR)
       );
 
-    const release = () => {
-      if (gl.isContextLost()) return;
-      if (!ready && !linked()) {
-        requestAnimationFrame(release);
-        return;
-      }
-      programs.forEach((item) => gl.deleteProgram(item.program));
-    };
-
     const syncAtlas = () => {
       const s = settingsRef.current;
       const key = `${s.fontFamily}|${s.characters}`;
@@ -612,6 +615,7 @@ const GradientASCII = ({
       atlasKey = key;
       if (atlas) gl.deleteTexture(atlas.texture);
       atlas = buildAtlas(gl, s.characters, s.fontFamily);
+      if (document.fonts?.check(`300 64px ${s.fontFamily}`, s.characters)) return;
       document.fonts?.load?.(`300 64px ${s.fontFamily}`, s.characters).then(
         () => {
           if (disposed || atlasKey !== key) return;
@@ -731,6 +735,7 @@ const GradientASCII = ({
       gl.uniform1f(cu.uGrain, s.grain);
       gl.uniform1f(cu.uFrame, frameSeed);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!canvas.dataset.frame && !gl.isContextLost()) signal("frame");
     };
 
     const resize = () => {
@@ -738,8 +743,11 @@ const GradientASCII = ({
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
       view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(view.width * view.ratio));
-      canvas.height = Math.max(1, Math.round(view.height * view.ratio));
+      const width = Math.max(1, Math.round(view.width * view.ratio));
+      const height = Math.max(1, Math.round(view.height * view.ratio));
+      if (fieldTarget.width && canvas.width === width && canvas.height === height) return;
+      canvas.width = width;
+      canvas.height = height;
       sizeTarget(
         gl,
         fieldTarget,
@@ -750,7 +758,6 @@ const GradientASCII = ({
       const haloHeight = Math.max(1, Math.round(canvas.height / 4));
       sizeTarget(gl, haloA, haloWidth, haloHeight);
       sizeTarget(gl, haloB, haloWidth, haloHeight);
-      draw();
       wake();
     };
 
@@ -795,6 +802,7 @@ const GradientASCII = ({
           return;
         }
         if (!programs.every((item) => resolve(gl, item))) {
+          signal("unavailable");
           dispose();
           return;
         }
@@ -908,12 +916,8 @@ const GradientASCII = ({
       });
       if (atlas) gl.deleteTexture(atlas.texture);
       gl.deleteVertexArray(vao);
-      if (canvas.isConnected) {
-        release();
-      } else {
-        programs.forEach((item) => gl.deleteProgram(item.program));
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
-      }
+      programs.forEach((item) => gl.deleteProgram(item.program));
+      if (!canvas.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
 
     return dispose;

@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = createMetadata({
   title: "About",
   description:
-    "About Abderrahmane MANSIR (MANSIR) — AI Engineer designing reliable workflows, agentic systems, and applied AI software.",
+    "Abderrahmane Mansir is a master’s student in Information Systems and AI in Morocco working on Darija NLP, machine learning and AI software.",
   path: "/about",
 });
 
@@ -26,51 +26,41 @@ export default function AboutPage(): ReactNode {
           __html: JSON.stringify(getProfilePageJsonLd()),
         }}
       />
-      <section className="mx-auto w-full max-w-312 pt-40 sm:pt-56">
+      <section className="mx-auto w-full max-w-312 pt-24 sm:pt-28">
         <PolaroidStrip />
       </section>
 
-      <section className="mx-auto w-full max-w-160 px-6 pt-20 pb-16 sm:px-10 sm:pt-28 sm:pb-24">
+      <section className="mx-auto w-full max-w-160 px-6 pt-10 pb-16 sm:px-10 sm:pt-12 sm:pb-24">
         <FadeIn delay={0.5}>
-          <div className="rounded-4xl border border-foreground/5 bg-foreground/1.5 p-8 sm:p-12 dark:bg-foreground/3">
-            <h1 className="font-serif text-[1.75rem] font-medium tracking-tight text-foreground sm:text-[2rem]">
+          <div className="border-foreground/5 bg-foreground/1.5 dark:bg-foreground/3 rounded-4xl border p-8 sm:p-12">
+            <h1 className="text-foreground font-serif text-[1.75rem] font-medium tracking-tight sm:text-[2rem]">
               Hello! I&rsquo;m{" "}
-              <span className="border-b border-foreground/30 pb-0.5">
+              <span className="border-foreground/30 border-b pb-0.5">
                 Abderrahmane Mansir
               </span>
               .
             </h1>
-            <div className="mt-8 space-y-6 text-[17px] leading-[1.7] tracking-tight text-foreground/75 sm:text-[18px]">
+            <div className="text-foreground/75 mt-8 space-y-6 text-[17px] leading-[1.7] tracking-tight sm:text-[18px]">
               <p>
-                I&rsquo;m an{" "}
-                <strong className="font-semibold text-foreground">
-                  AI Engineer
+                I’m a{" "}
+                <strong className="text-foreground font-semibold">
+                  master’s student in Information Systems and Artificial
+                  Intelligence
                 </strong>{" "}
-                focused on{" "}
-                <strong className="font-semibold text-foreground">
-                  designing reliable workflows
-                </strong>{" "}
-                and{" "}
-                <strong className="font-semibold text-foreground">
-                  building intelligent systems
-                </strong>
-                . I bridge applied machine learning, agentic orchestration, and
-                clean product engineering to turn complex model capabilities
-                into dependable tools.
+                at the Faculté Polydisciplinaire de Khouribga in Morocco.
               </p>
               <p>
-                My work centers on how models reason, retrieve context, and
-                interact with real software environments. Rather than treating
-                AI as a black box, I focus on{" "}
-                <strong className="font-semibold text-foreground">
-                  structured pipelines, evaluation, and observability
-                </strong>{" "}
-                so systems stay predictable in production.
+                I started in multimedia and web design. Today I work on how
+                people interact with AI, from booking appointments in Moroccan
+                Darija to exploring breast cancer information through voice and
+                chat.
               </p>
               <p>
-                From multi-step agent architectures and retrieval pipelines to
-                interactive web interfaces, I enjoy building end-to-end systems
-                that feel fast, transparent, and genuinely useful.
+                I’m looking for a{" "}
+                <strong className="text-foreground font-semibold">
+                  final-year internship (PFE)
+                </strong>{" "}
+                in AI/ML engineering or applied AI.
               </p>
             </div>
           </div>
@@ -89,7 +79,6 @@ export default function AboutPage(): ReactNode {
       </section>
 
       <ContactCard />
-      <div className="h-12 sm:h-16" />
     </main>
   );
 }

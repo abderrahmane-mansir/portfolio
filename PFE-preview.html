@@ -1,0 +1,50 @@
+<!doctype html><html lang=en class=dark><meta charset=utf-8><title>Abderrahmane Mansir · PFE availability</title><meta name=viewport content="width=device-width,initial-scale=1"><style>
+body{margin:0;font:16px Arial,sans-serif;min-height:100svh;display:grid;align-content:center;grid-template-columns:minmax(0,1fr);gap:32px}
+.dark body{color:white;background:#090909}nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}button{border:1px solid #8886;color:inherit;background:transparent;border-radius:24px;padding:12px 17px;cursor:pointer}button[aria-pressed=true]{background:#8883}
+.pfe-band {
+  --panel:rgba(255,255,255,.82); --ink:#151519; --sub:#494952; --line:#16161926;
+  position:relative;isolation:isolate;display:grid;place-items:center;
+  padding:2.8rem 1rem;overflow:hidden;font-family:inherit;color:var(--ink)
+}
+.dark .pfe-band {--panel:rgba(17,17,20,.8);--ink:#fafafa;--sub:#d1ccd0;--line:#ffffff26}
+.pfe-band * {box-sizing:border-box}
+.pfe-flow {position:absolute;inset:0;display:grid;align-content:center;gap:14px;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.pfe-track,.pfe-group{display:flex;width:max-content}
+.pfe-track{animation:pfe-slide 44s linear infinite}
+.pfe-track:nth-child(2){animation-direction:reverse;opacity:.68;animation-duration:55s}
+.pfe-group span{font-family:inherit;font-size:clamp(42px,6vw,88px);font-weight:800;line-height:.98;letter-spacing:-.06em;white-space:nowrap;text-transform:uppercase;padding-right:30px;color:#e32634}
+.pfe-track:nth-child(2) span{color:transparent;-webkit-text-stroke:1.5px #ed2838}
+.pfe-band[data-pattern="shapes"] .pfe-group span{width:clamp(90px,11vw,165px);height:56px;background:linear-gradient(120deg,#a30721,#ff404b);border-radius:100px;margin-right:14px;font-size:0}
+.pfe-band[data-pattern="shapes"] .pfe-group span:nth-child(odd){width:68px}
+.pfe-band[data-pattern="shapes"] .pfe-track:nth-child(2){margin-left:-58px}
+.pfe-glass{position:relative;display:flex;align-items:center;justify-content:space-between;gap:26px;width:min(100%,640px);padding:32px;border-radius:30px;background:linear-gradient(140deg,#ffffff16,transparent 60%),var(--panel);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border:1px solid var(--line);box-shadow:inset 0 1px 1px #ffffff54,inset 0 -1px 1px #ffffff21,0 15px 34px #0001}
+.pfe-copy p{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:550;margin:0}
+.pfe-copy p:before{content:"";width:8px;height:8px;border-radius:50%;background:#f42e40;box-shadow:0 0 0 4px #f42e4017}
+.pfe-copy h2{font-size:clamp(23px,3vw,30px);line-height:1.12;letter-spacing:-.052em;font-weight:600;margin:17px 0 8px}
+.pfe-copy div,.pfe-details>span{color:var(--sub);font-size:14px;line-height:1.5}
+.pfe-details{border-left:1px solid var(--line);padding-left:26px;display:grid;gap:4px;flex-shrink:0}
+.pfe-details strong{font-size:20px;letter-spacing:-.04em;font-weight:600}
+.pfe-details a{margin-top:10px;display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:0 18px;min-height:44px;color:white;background:#141418;border-radius:999px;font-size:14px;font-weight:550;text-decoration:none}
+.dark .pfe-details a{color:#121216;background:white}
+.pfe-details a::after{content:"";width:8px;height:8px;border-top:1.6px solid;border-right:1.6px solid;transform:rotate(45deg)}
+.pfe-details a:focus-visible{outline:3px solid #eb3546;outline-offset:4px}
+@keyframes pfe-slide{to{transform:translateX(-50%)}}
+@media(max-width:640px){
+.pfe-glass{width:min(100%,400px);padding:24px;gap:19px;display:grid;grid-template-columns:1fr}
+.pfe-details{border:0;border-top:1px solid var(--line);padding:16px 0 0;grid-template-columns:1fr auto;align-items:center}
+.pfe-details strong{font-size:17px}.pfe-details a{grid-column:1/-1}
+.pfe-band{padding:2.25rem 1.5rem}.pfe-flow{align-content:space-between;padding:14px 0}
+}
+@media(prefers-reduced-motion:reduce){.pfe-track{animation:none}}
+
+.pfe-band[data-pattern="shapes"] .pfe-group{min-width:calc(100vw + 80px);justify-content:space-around}
+.pfe-band:has(input:checked) .pfe-track{animation-play-state:paused}
+.pfe-pause{position:absolute;right:6%;bottom:4px;display:flex;align-items:center;gap:6px;cursor:pointer;font:12px system-ui;color:var(--sub);padding:6px}
+.pfe-pause input{accent-color:#cb1929}
+@media(prefers-reduced-motion:reduce){.pfe-pause{display:none}}
+@media(max-width:640px){.pfe-pause{bottom:0;background:var(--panel);border-radius:20px}}
+</style><body><nav><button aria-pressed=true>Red type</button><button aria-pressed=false>Red shapes</button><button>Light mode</button></nav><section class="pfe-band" data-pattern="text" aria-label="Internship availability"><div class="pfe-flow" aria-hidden="true"><div class="pfe-track"><div class="pfe-group"><span>AI engineering</span><span>AI engineering</span><span>AI engineering</span><span>AI engineering</span><span>AI engineering</span><span>AI engineering</span></div><div class="pfe-group"><span>AI engineering</span><span>AI engineering</span><span>AI engineering</span><span>AI engineering</span><span>AI engineering</span><span>AI engineering</span></div></div><div class="pfe-track"><div class="pfe-group"><span>Machine learning</span><span>Machine learning</span><span>Machine learning</span><span>Machine learning</span><span>Machine learning</span><span>Machine learning</span></div><div class="pfe-group"><span>Machine learning</span><span>Machine learning</span><span>Machine learning</span><span>Machine learning</span><span>Machine learning</span><span>Machine learning</span></div></div></div><div class="pfe-glass"><div class="pfe-copy"><p>Open to PFE internships</p><h2>AI &amp; Machine Learning</h2><div>Morocco or abroad · Open to relocation</div></div><div class="pfe-details"><strong>February 2027</strong><span>4–6 months</span><a href="mailto:mansir.0.abderrahmane@gmail.com?subject=PFE%20internship%20%E2%80%94%20February%202027">Get in touch</a></div></div><label class="pfe-pause"><input type="checkbox"/>Pause motion</label></section><script>
+const [type,shape,theme]=document.querySelectorAll('button');
+[type,shape].forEach((el,i)=>el.onclick=()=>{document.querySelector('section').dataset.pattern=i?'shapes':'text';type.setAttribute('aria-pressed',!i);shape.setAttribute('aria-pressed',!!i)});
+theme.onclick=()=>theme.textContent=document.documentElement.classList.toggle('dark')?'Light mode':'Dark mode';
+</script></body></html>

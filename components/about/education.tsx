@@ -1,70 +1,40 @@
-import type { ReactNode } from "react";
+import { AnimatedList } from "./animated-list";
+import { OrganizationLogo } from "./organization-logo";
 
-type Entry = {
-  school: string;
-  degree: string;
-  period: string;
-};
-
-const ENTRIES: Entry[] = [
+const ENTRIES = [
   {
-    school: "Computer Science & AI Engineering",
-    degree: "Systems, Algorithms & Machine Learning",
-    period: "Foundation",
+    label: "Master’s · FPK",
+    title: "Master’s in Information Systems and Artificial Intelligence",
+    period: "2025 – Present",
+    logo: <OrganizationLogo file="fpk.png" />,
+    summary:
+      "I’m pursuing my master’s at the Faculté Polydisciplinaire de Khouribga (FPK) in Morocco. I’m looking for a final-year internship in AI/ML engineering or applied AI.",
   },
   {
-    school: "Applied LLM & Agentic Systems",
-    degree: "Workflow Orchestration, RAG & Evaluation",
-    period: "Ongoing",
+    label: "1337 Coding School",
+    title: "Software Engineering",
+    period: "2025 – 2026",
+    logo: <OrganizationLogo file="1337.png" />,
+    summary:
+      "I studied software engineering at 1337 alongside my master’s in Information Systems and AI.",
+  },
+  {
+    label: "Bachelor of Excellence · FPK",
+    title: "Bachelor of Excellence in Information Systems and AI",
+    period: "2024 – 2025",
+    logo: <OrganizationLogo file="fpk.png" />,
+    summary:
+      "I completed this degree at the Faculté Polydisciplinaire de Khouribga (FPK) in Morocco before continuing into the master’s program.",
+  },
+  {
+    label: "BTS · Multimedia and Web",
+    title: "Higher Technician Certificate in Multimedia and Web Conception",
+    period: "2022 – 2024",
+    logo: <OrganizationLogo file="bts.png" />,
+    summary:
+      "My Brevet de Technicien Supérieur (BTS) focused on multimedia and web design. During this period, I also completed two internships at ROOD Media.",
   },
 ];
-
-const ROW_HEIGHT = 64;
-
-export function Education(): ReactNode {
-  return (
-    <div className="flex flex-col gap-3">
-      <h3 className="text-foreground text-[15px] font-semibold tracking-tight">
-        Education
-      </h3>
-      <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative rounded-4xl border p-2 sm:p-4">
-        <ul className="flex flex-col gap-2">
-          {ENTRIES.map((entry) => (
-            <li
-              key={`${entry.school}-${entry.period}`}
-              className="bg-background border-foreground/5 flex items-center gap-4 rounded-3xl border p-2"
-              style={{ minHeight: ROW_HEIGHT }}
-            >
-              <SchoolBadge school={entry.school} />
-              <div className="flex min-w-0 flex-col">
-                <span className="text-foreground text-[17px] font-semibold tracking-tight sm:text-[18px]">
-                  {entry.school}
-                </span>
-                <span className="text-foreground/65 mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
-                  {entry.degree}
-                  <span className="text-foreground/30 mx-2">•</span>
-                  <span className="text-foreground/55">{entry.period}</span>
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-function SchoolBadge({ school }: { school: string }): ReactNode {
-  const initials = school.charAt(0);
-  return (
-    <span
-      className="border-foreground/15 inline-flex h-12 w-12 shrink-0 items-center justify-center border"
-      aria-hidden="true"
-      style={{ borderRadius: 14 }}
-    >
-      <span className="text-foreground/60 text-[18px] font-semibold tracking-tight">
-        {initials}
-      </span>
-    </span>
-  );
+export function Education() {
+  return <AnimatedList heading="Education" items={ENTRIES} />;
 }

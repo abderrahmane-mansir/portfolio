@@ -1,154 +1,54 @@
-"use client";
+import { AnimatedList } from "./animated-list";
+import { OrganizationLogo } from "./organization-logo";
 
-import { ChevronDown } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { useState, type ReactNode } from "react";
-
-type Entry = {
-  company: string;
-  role: string;
-  period: string;
-  brand?: string;
-};
-
-const ENTRIES: Entry[] = [
-  {
-    company: "Independent AI Engineering",
-    role: "AI Systems & Workflow Engineer",
-    period: "2024 – Present",
-    brand: "#0a0a0a",
+const ENTRIES = [
+    {
+    label: "FireLirn",
+    title: "AI Engineer",
+    period: "May 2025 – Aug 2026",
+    summary:
+      "I worked as an AI Engineer at FireLirn, where I contributed to the development of AI-powered platform for E-Learning with AI integration. I was responsible for implementing machine learning algorithms, optimizing data processing pipelines, and collaborating with cross-functional teams to enhance the platform's AI capabilities.",
+    logo: <OrganizationLogo file="firelirn.jpg" />,
+    link: {
+      href: "https://firelirn.com/",
+      label: "Visit FireLirn",
+    },
   },
   {
-    company: "Applied AI & Full-Stack",
-    role: "Freelance Engineer",
-    period: "2022 – 2024",
-    brand: "#2563eb",
+    label: "Neora AI",
+    title: "AI Engineer",
+    period: "Nov 2025 – Apr 2026",
+    summary:
+      "I helped build Mojib, a WhatsApp booking assistant. I created a Darija–English dataset for retrieval-augmented generation (RAG) and tested the assistant across 1,000 cases. The assistant achieved 92% accuracy on that test set.",
+    logo: <OrganizationLogo file="neora.png" />,
+    link: {
+      href: "https://www.neora-solution.online/en/",
+      label: "Visit Neora Solutions",
+    },
   },
   {
-    company: "Open-Source & Research",
-    role: "ML & Automation Builder",
-    period: "2021 – 2022",
-    brand: "#171717",
+    label: "ARISTELLAS1",
+    title: "Web Development and Graphic Design Intern",
+    period: "May – Sep 2025",
+    summary:
+      "I helped redesign the company’s visual identity and website to make it easier for visitors to reach the sales team.",
+    logo: <OrganizationLogo file="aristellas1.svg" />,
+    link: {
+      href: "https://www.linkedin.com/in/aristellas1/",
+      label: "View ARISTELLAS1 on LinkedIn",
+    },
+  },
+  {
+    label: "ROOD Media",
+    title: "Multimedia Development and Digital Creation Intern",
+    period: "2023 – 2024",
+    summary:
+      "Across two internships, I worked with the team to produce visual designs and digital content for clients and marketing campaigns.",
+    logo: <OrganizationLogo file="rood.png" />,
+    link: { href: "https://roodmedia.ma/agency", label: "Visit ROOD Media" },
   },
 ];
 
-const COLLAPSED_COUNT = 2.5;
-const ROW_HEIGHT = 64;
-const ROW_GAP = 8;
-
-export function Experience(): ReactNode {
-  const [open, setOpen] = useState(false);
-  const collapsedHeight =
-    Math.floor(COLLAPSED_COUNT) * ROW_HEIGHT +
-    Math.floor(COLLAPSED_COUNT) * ROW_GAP +
-    (COLLAPSED_COUNT % 1) * ROW_HEIGHT;
-  const hiddenCount = Math.max(0, ENTRIES.length - Math.floor(COLLAPSED_COUNT));
-
-  return (
-    <div className="flex flex-col gap-3">
-      <h3 className="text-foreground text-[15px] font-semibold tracking-tight">
-        Experience
-      </h3>
-      <div
-        className={`border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative overflow-hidden rounded-4xl border px-2 pt-2 sm:px-4 sm:pt-4 ${
-          open ? "pb-2 sm:pb-4" : "pb-0"
-        }`}
-      >
-        <motion.div
-          className="relative"
-          initial={false}
-          animate={{
-            height: open ? "auto" : collapsedHeight,
-          }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          style={{ overflow: "hidden" }}
-        >
-          <ul className="flex flex-col gap-2">
-            {ENTRIES.map((entry) => (
-              <li
-                key={`${entry.company}-${entry.period}`}
-                className="bg-background border-foreground/5 flex items-center gap-4 rounded-3xl border p-2"
-                style={{ minHeight: ROW_HEIGHT }}
-              >
-                <CompanyBadge entry={entry} />
-                <div className="flex min-w-0 flex-col">
-                  <span className="text-foreground text-[17px] font-semibold tracking-tight sm:text-[18px]">
-                    {entry.company}
-                  </span>
-                  <span className="text-foreground/65 mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
-                    {entry.role}
-                    <span className="text-foreground/30 mx-2">•</span>
-                    <span className="text-foreground/55">{entry.period}</span>
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-
-        <AnimatePresence>
-          {!open && hiddenCount > 0 && (
-            <motion.div
-              key="fade"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0"
-              style={{
-                height: ROW_HEIGHT,
-                backdropFilter: "blur(10px)",
-                WebkitBackdropFilter: "blur(10px)",
-                maskImage:
-                  "linear-gradient(to bottom, transparent 0%, black 80%)",
-                WebkitMaskImage:
-                  "linear-gradient(to bottom, transparent 0%, black 80%)",
-              }}
-            />
-          )}
-        </AnimatePresence>
-
-        {hiddenCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            className={`focus-ring text-foreground flex w-full cursor-pointer items-center justify-center gap-1.5 bg-transparent text-[15px] font-medium tracking-tight ${
-              open
-                ? "relative mt-4"
-                : "absolute inset-x-0 bottom-0 z-10 py-3 sm:py-4"
-            }`}
-          >
-            {open ? "Show less" : `Show ${hiddenCount} more`}
-            <motion.span
-              animate={{ rotate: open ? 180 : 0 }}
-              transition={{ duration: 0.25 }}
-              className="inline-flex"
-            >
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            </motion.span>
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function CompanyBadge({ entry }: { entry: Entry }): ReactNode {
-  const initials = entry.company.charAt(0);
-  return (
-    <span
-      className="ring-foreground/8 inline-flex h-12 w-12 shrink-0 items-center justify-center ring-1 dark:ring-white/10"
-      aria-hidden="true"
-      style={{
-        borderRadius: 14,
-        backgroundColor: entry.brand ?? "#0a0a0a",
-      }}
-    >
-      <span className="text-[18px] font-semibold tracking-tight text-white">
-        {initials}
-      </span>
-    </span>
-  );
+export function Experience() {
+  return <AnimatedList heading="Experience" items={ENTRIES} />;
 }

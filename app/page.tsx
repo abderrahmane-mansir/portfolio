@@ -1,5 +1,6 @@
 import { ContactCard } from "@/components/contact/contact-card";
 import { Hero } from "@/components/hero/hero";
+import { PfeAvailability } from "@/components/pfe/pfe-availability";
 import { Projects } from "@/components/projects/projects";
 import { ThemeAwareGradient } from "@/components/shaders/theme-aware-gradient";
 import { createMetadata, siteConfig } from "@/lib/metadata";
@@ -26,9 +27,9 @@ export default function HomePage(): ReactNode {
       </div>
       <div className="relative z-10 flex flex-1 flex-col gap-20 sm:gap-28">
         <Hero />
-        <Projects withHeadline viewMoreVisible />
+        <PfeAvailability />
+        <Projects withHeadline />
         <ContactCard />
-        <div className="h-12 sm:h-16" />
       </div>
     </main>
   );

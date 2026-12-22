@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import "./GlowCursor.css";
 
@@ -393,7 +393,8 @@ const GlowCursor = ({
     };
   });
 
-  useEffect(() => {
+  // No simulation exists before the first pointer event. Replay that event once.
+  const initialize = useCallback((firstInput) => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext("webgl2", {
@@ -1148,6 +1149,8 @@ const GlowCursor = ({
     document.addEventListener("visibilitychange", onVisibility);
     resize();
     blank();
+    if (firstInput.type === "pointerdown") onPointerDown(firstInput);
+    else onPointerMove(firstInput);
 
     return () => {
       alive = false;
@@ -1171,6 +1174,23 @@ const GlowCursor = ({
       }
     };
   }, []);
+
+  useEffect(() => {
+    let cleanup;
+    const events = new AbortController();
+    const start = (event) => {
+      if (event.target instanceof Element &&
+          event.target.closest("[data-disable-splash-cursor], [data-disable-cursor]")) return;
+      events.abort();
+      cleanup = initialize(event);
+    };
+    window.addEventListener("pointermove", start, { signal: events.signal, passive: true });
+    window.addEventListener("pointerdown", start, { signal: events.signal, passive: true });
+    return () => {
+      events.abort();
+      cleanup?.();
+    };
+  }, [initialize]);
 
   const mode = blendMode ?? (theme === "light" ? "normal" : "screen");
   const containerStyle =

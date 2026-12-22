@@ -49,12 +49,13 @@ export function SmoothScroll({ children }: { children: ReactNode }): ReactNode {
     const lenis = new Lenis(LENIS_OPTIONS);
     lenisRef.current = lenis;
 
+    let rafId = 0;
     function raf(time: number): void {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
-    const rafId = requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     function handleAnchorClick(e: MouseEvent): void {
       const target = e.target as HTMLElement;

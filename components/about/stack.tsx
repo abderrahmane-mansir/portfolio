@@ -1,6 +1,7 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type Chip = {
@@ -14,20 +15,15 @@ type Chip = {
 const CHIPS: Chip[] = [
   { label: "Python", slug: "python", bg: "#3776AB", fg: "#ffffff" },
   { label: "PyTorch", slug: "pytorch", bg: "#EE4C2C", fg: "#ffffff" },
-  { label: "FastAPI", slug: "fastapi", bg: "#009688", fg: "#ffffff" },
-  { label: "LangChain", slug: "langchain", bg: "#1C3C3C", fg: "#ffffff" },
-  {
-    label: "Hugging Face",
-    slug: "huggingface",
-    bg: "#FFD21E",
-    fg: "#0a0a0a",
-  },
-  { label: "TypeScript", slug: "typescript", bg: "#2F74C0", fg: "#ffffff" },
-  { label: "Next.js", slug: "nextdotjs", bg: "#1f1f1f", fg: "#ffffff" },
-  { label: "React", slug: "react", bg: "#1FB6CB", fg: "#ffffff" },
-  { label: "Docker", slug: "docker", bg: "#2496ED", fg: "#ffffff" },
-  { label: "PostgreSQL", slug: "postgresql", bg: "#4169E1", fg: "#ffffff" },
-  { label: "GitHub", slug: "github", bg: "#181717", fg: "#ffffff" },
+  { label: "Flask", slug: "flask", bg: "#171717", fg: "#ffffff" },
+  { label: "scikit-learn", slug: "scikitlearn", bg: "#175979", fg: "#ffffff" },
+  { label: "TensorFlow", slug: "tensorflow", bg: "#ffb22a", fg: "#171717" },
+  { label: "JavaScript", slug: "javascript", bg: "#F7DF1E", fg: "#171717" },
+  { label: "Three.js", slug: "threedotjs", bg: "#1f1f1f", fg: "#ffffff" },
+  { label: "React", slug: "react", bg: "#126579", fg: "#ffffff" },
+  { label: "Blender", slug: "blender", bg: "#b54800", fg: "#ffffff" },
+  { label: "pandas", slug: "pandas", bg: "#150458", fg: "#ffffff" },
+  { label: "Git", slug: "git", bg: "#b43927", fg: "#ffffff" },
 ];
 
 const CHIP_RADIUS = 14;
@@ -129,16 +125,11 @@ export function Stack(): ReactNode {
 
       const mouse = Mouse.create(container);
 
-      const wheelTarget = mouse.element as HTMLElement & {
-        mousewheel?: EventListener;
-      };
-      if (wheelTarget.mousewheel) {
-        wheelTarget.removeEventListener("wheel", wheelTarget.mousewheel);
-        wheelTarget.removeEventListener(
-          "DOMMouseScroll",
-          wheelTarget.mousewheel
-        );
-      }
+      // Matter installs handlers on the element, not on the engine.
+      const handlers = mouse as typeof mouse & Record<
+        "mousewheel" | "mousemove" | "mousedown" | "mouseup", EventListener
+      >;
+      container.removeEventListener("wheel", handlers.mousewheel);
 
       const mouseConstraint = MouseConstraint.create(engine, {
         mouse,
@@ -158,8 +149,6 @@ export function Stack(): ReactNode {
       });
 
       const runner = Runner.create();
-      Runner.run(runner, engine);
-
       let raf = 0;
       const tick = (): void => {
         for (let i = 0; i < states.length; i++) {
@@ -171,7 +160,24 @@ export function Stack(): ReactNode {
         }
         raf = requestAnimationFrame(tick);
       };
-      raf = requestAnimationFrame(tick);
+      let inView = false;
+      const sync = () => {
+        if (inView && !document.hidden) {
+          if (raf) return;
+          Runner.run(runner, engine);
+          raf = requestAnimationFrame(tick);
+        } else if (raf) {
+          Runner.stop(runner);
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      };
+      const visibility = new IntersectionObserver(([entry]) => {
+        inView = !!entry?.isIntersecting;
+        sync();
+      });
+      visibility.observe(container);
+      document.addEventListener("visibilitychange", sync);
 
       const onResize = (): void => {
         const newW = container.clientWidth;
@@ -198,6 +204,15 @@ export function Stack(): ReactNode {
       cleanup = () => {
         cancelAnimationFrame(raf);
         ro.disconnect();
+        visibility.disconnect();
+        document.removeEventListener("visibilitychange", sync);
+        container.removeEventListener("mousemove", handlers.mousemove);
+        container.removeEventListener("mousedown", handlers.mousedown);
+        container.removeEventListener("mouseup", handlers.mouseup);
+        container.removeEventListener("touchmove", handlers.mousemove);
+        container.removeEventListener("touchstart", handlers.mousedown);
+        container.removeEventListener("touchend", handlers.mouseup);
+        container.style.cursor = "";
         Runner.stop(runner);
         World.clear(world, false);
         Engine.clear(engine);
@@ -218,19 +233,23 @@ export function Stack(): ReactNode {
         </h3>
       </div>
 
-      <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative h-40 overflow-hidden rounded-4xl border sm:h-64" data-disable-splash-cursor>
-        <button
+      <div
+        className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative h-40 overflow-hidden rounded-4xl border sm:h-64"
+        data-disable-splash-cursor
+      >
+        <GlassButton
+          tint={0}
           type="button"
           onClick={() => setResetKey((k) => k + 1)}
           aria-label="Reset stack"
-          className="focus-ring border-foreground/8 bg-background text-foreground/70 hover:text-foreground absolute top-3 right-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors"
+          className="text-foreground! absolute top-3 right-3 z-20 w-10 px-0!"
         >
           <RotateCcw
             className="h-4 w-4"
             strokeWidth={2.25}
             aria-hidden="true"
           />
-        </button>
+        </GlassButton>
 
         <div
           ref={measureRef}
@@ -269,7 +288,7 @@ export function Stack(): ReactNode {
 function ChipPill({ chip }: { chip: Chip }): ReactNode {
   return (
     <div
-      className="dark:ring-1 dark:ring-white/15 inline-flex items-center gap-2 p-1 pr-2 text-[15px] font-medium tracking-tight sm:text-[16px]"
+      className="inline-flex items-center gap-2 p-1 pr-2 text-[15px] font-medium tracking-tight sm:text-[16px] dark:ring-1 dark:ring-white/15"
       style={{
         backgroundColor: chip.bg,
         color: chip.fg,

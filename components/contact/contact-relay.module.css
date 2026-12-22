@@ -1,0 +1,180 @@
+.relay {
+  --card: light-dark(#fff, #19191b);
+  --shadow:
+    0 0 0 1px light-dark(#14142110, #ffffff09),
+    0 2px 6px light-dark(#14142109, transparent);
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  width: min(356px, 100%);
+  margin: auto;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+}
+
+.source,
+.option {
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.source {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(42px, 19cqi, 58px);
+  aspect-ratio: 1;
+  border-radius: 34%;
+  color: var(--tint);
+}
+
+.wires {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.wires path {
+  vector-effect: non-scaling-stroke;
+}
+
+.list {
+  display: grid;
+  flex: 0 0 max(54%, 152px);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 15px 5px 6px;
+  border-radius: 17px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.option[data-active="true"] {
+  background: color-mix(in srgb, var(--card), var(--tint) 11%);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  height: calc(100% - 2px);
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tint) 6%, var(--card));
+}
+
+.option[data-active="true"] .mark {
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.task {
+  display: block;
+  margin-top: 1px;
+  color: light-dark(#606066, #b4b4bd);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: -0.01em;
+}
+
+.indicator {
+  margin-inline-start: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tint);
+  opacity: 0;
+  scale: 0.4;
+}
+
+.option[data-active="true"] .indicator {
+  opacity: 1;
+  scale: 1;
+}
+
+@container (width < 240px) {
+  .list {
+    flex-basis: 124px;
+  }
+
+  .option {
+    gap: 7px;
+    padding-right: 7px;
+  }
+
+  .indicator {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .source,
+  .mark,
+  .option,
+  .indicator {
+    transition:
+      background-color 240ms,
+      color 240ms,
+      scale 250ms cubic-bezier(0.15, 0.8, 0.2, 1.3),
+      opacity 200ms;
+  }
+
+  .option:active {
+    scale: 0.975;
+  }
+
+  .source svg {
+    animation: spin 605ms cubic-bezier(0.2, 0.82, 0.22, 1);
+  }
+
+  .pulse {
+    animation: travel 720ms cubic-bezier(0.36, 0, 0.26, 1);
+  }
+
+  .option[data-active="true"] .mark {
+    animation: arrival 454ms 360ms;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(-90deg) scale(0.65);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes travel {
+  from {
+    stroke-dashoffset: calc(var(--length) + 0.08);
+    opacity: 0;
+  }
+  26% {
+    stroke-dashoffset: calc(var(--length) - 0.31);
+    opacity: 1;
+  }
+  72% {
+    stroke-dashoffset: calc(var(--length) - 0.94);
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: calc(var(--length) - 1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes arrival {
+  28% {
+    transform: scale(0.9);
+  }
+  58% {
+    transform: scale(1.09);
+  }
+}

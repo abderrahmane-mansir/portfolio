@@ -1,10 +1,9 @@
-import { Mail } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ContactCardCtas } from "./contact-card-ctas";
+import { ContactRelay } from "./contact-relay";
 import { FadeIn } from "@/components/ui/motion-primitives";
+import { siteConfig } from "@/lib/metadata";
 
 export function ContactCard(): ReactNode {
   return (
@@ -24,75 +23,19 @@ export function ContactCard(): ReactNode {
                 <ContactCardCtas />
               </div>
 
-              <div className="border-foreground/8 flex flex-col items-center justify-center gap-6 rounded-[1.1rem] border bg-background p-6 sm:p-8">
-                <div className="flex items-center gap-3 opacity-75">
-                  <SocialIcon
-                    href="mailto:mansir.0.abderrahmane@gmail.com"
-                    label="Email"
-                    lucideIcon={Mail}
-                  />
-                  <SocialIcon
-                    href="https://www.linkedin.com"
-                    label="LinkedIn"
-                    imageSrc="/linkedin.svg"
-                  />
-                  <SocialIcon
-                    href="https://x.com"
-                    label="X"
-                    imageSrc="/x.svg"
-                  />
-                </div>
-                <div className="flex flex-col items-center gap-1 text-center">
-                  <p className="text-[13px] tracking-tight text-foreground/70">
-                    2026 &copy; Abderrahmane Mansir
-                  </p>
-                  <p className="text-[12px] tracking-tight text-foreground/45">
-                    AI Engineer
-                  </p>
-                </div>
+              <div className="border-foreground/8 flex min-w-0 flex-col gap-5 rounded-[1.1rem] border bg-background px-3 pt-5 pb-3 sm:px-5 sm:pt-6 sm:pb-4">
+                <ContactRelay
+                  email={siteConfig.email}
+                  github={siteConfig.sameAs[0]}
+                />
+                <small className="text-foreground/60 self-end text-right text-[11px] leading-4 tracking-tight">
+                  &copy; 2026 Abderrahmane Mansir
+                </small>
               </div>
             </div>
           </div>
         </div>
       </FadeIn>
     </section>
-  );
-}
-
-function SocialIcon({
-  href,
-  label,
-  lucideIcon: LucideIcon,
-  imageSrc,
-}: {
-  href: string;
-  label: string;
-  lucideIcon?: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  imageSrc?: string;
-}): ReactNode {
-  const isExternal = href.startsWith("http");
-  const props = isExternal
-    ? { target: "_blank", rel: "noopener noreferrer" }
-    : {};
-  return (
-    <Link
-      href={href}
-      aria-label={label}
-      className="border-foreground/8 hover:border-foreground/15 focus-ring inline-flex h-11 w-11 items-center justify-center rounded-xl border bg-background text-foreground/70 transition-colors hover:text-foreground"
-      {...props}
-    >
-      {LucideIcon ? (
-        <LucideIcon className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
-      ) : imageSrc ? (
-        <Image
-          src={imageSrc}
-          alt=""
-          width={14}
-          height={14}
-          aria-hidden="true"
-          className="max-h-[14px] max-w-[14px] object-contain dark:invert"
-        />
-      ) : null}
-    </Link>
   );
 }

@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = createMetadata({
   title: "Projects",
   description:
-    "Selected AI engineering projects, agentic workflows, and intelligent systems built by Abderrahmane MANSIR (MANSIR).",
+    "Explore Abderrahmane Mansir’s work in Moroccan Darija NLP, cancer support, simulated driving and emotion analysis.",
   path: "/projects",
 });
 
@@ -24,24 +24,24 @@ export default function ProjectsPage(): ReactNode {
         <div className="pointer-events-none relative z-10 mx-auto w-full max-w-275 px-6 pt-48 pb-16 sm:px-10 sm:pt-80 sm:pb-20 lg:pt-100">
           <FadeIn className="flex flex-col items-center gap-5 text-center">
             <h1
-              aria-label="My recent work"
-              className="pointer-events-auto text-foreground w-full max-w-[52rem]"
+              aria-label="My Recent Work"
+              className="text-foreground pointer-events-auto w-full max-w-[52rem]"
             >
               <ThemeParticleText
-                text="My recent work"
+                text="My Recent Work"
                 className="project-heading-particles"
                 style={{ height: "clamp(8rem, 16vw, 12.5rem)" }}
               />
             </h1>
-            <p className="pointer-events-auto max-w-[33ch] text-[20px] leading-[1.4] tracking-tight text-foreground/65 sm:text-[22px]">
-              Experiments, collaborations, and projects I&rsquo;m especially proud to have shipped.
+            <p className="text-foreground/65 pointer-events-auto max-w-[33ch] text-[20px] leading-[1.4] tracking-tight sm:text-[22px]">
+              From Moroccan Darija to simulated driving, here’s how I’ve applied
+              machine learning.
             </p>
           </FadeIn>
         </div>
       </section>
       <Projects />
       <ContactCard />
-      <div className="h-12 sm:h-16" />
     </main>
   );
 }

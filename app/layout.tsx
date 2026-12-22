@@ -1,3 +1,5 @@
+import { FooterGem } from "@/components/contact/footer-gem";
+import { introBootstrap } from "@/components/hero/intro-bootstrap";
 import { Nav } from "@/components/layout/nav";
 import { PageBackdrop } from "@/components/layout/page-backdrop";
 import { Providers } from "@/components/layout/providers";
@@ -23,6 +25,7 @@ const geistMono = Geist_Mono({
 });
 
 const fraunces = Fraunces({
+  preload: false,
   variable: "--font-fraunces",
   subsets: ["latin"],
   axes: ["opsz", "SOFT"],
@@ -57,6 +60,7 @@ export default function RootLayout({
             __html: JSON.stringify([getPersonJsonLd(), getWebsiteJsonLd()]),
           }}
         />
+        <script dangerouslySetInnerHTML={{ __html: introBootstrap }} />
         <Providers>
           <div className="site-frame site-frame--top" aria-hidden="true" />
           <div className="site-frame site-frame--left" aria-hidden="true" />
@@ -94,6 +98,7 @@ export default function RootLayout({
           <Nav />
           <ThemeGlowCursor />
           {children}
+          <FooterGem />
         </Providers>
       </body>
     </html>

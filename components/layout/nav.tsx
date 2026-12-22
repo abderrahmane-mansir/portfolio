@@ -3,7 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { motion } from "motion/react";
 import { useTheme } from "next-themes";
-import Link from "next/link";
+import { PageLink } from "@/components/layout/page-transition";
 import { usePathname } from "next/navigation";
 import {
   useEffect,
@@ -193,7 +193,7 @@ export function Nav(): ReactNode {
                 }}
                 className="relative"
               >
-                <Link
+                <PageLink
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   className="focus-ring relative inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-300"
@@ -207,7 +207,7 @@ export function Nav(): ReactNode {
                   >
                     {item.label}
                   </span>
-                </Link>
+                </PageLink>
               </li>
             );
           })}

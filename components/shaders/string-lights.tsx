@@ -474,6 +474,8 @@ const StringLights = ({
     renderer.autoClear = false;
     renderer.setClearColor(0x000000, 0);
     const canvas = renderer.domElement;
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.visibility = 'hidden';
     canvas.className = 'absolute inset-0 block h-full w-full touch-none';
     host.appendChild(canvas);
 
@@ -656,6 +658,8 @@ const StringLights = ({
     let height = 1;
     let dist = 1;
     let visible = true;
+    let lost = false;
+    let firstFrame = true;
     let raf = 0;
     let last = 0;
     let acc = 0;
@@ -1053,8 +1057,13 @@ const StringLights = ({
       renderer.render(quadScene, quadCamera);
     };
 
+    let used = mips;
+    let lastTheme: typeof live.current | undefined;
     const render = () => {
-      applyTheme();
+      if (live.current !== lastTheme) {
+        applyTheme();
+        lastTheme = live.current;
+      }
       buildWires();
       renderer.setRenderTarget(sceneTarget);
       renderer.clear();
@@ -1062,7 +1071,6 @@ const StringLights = ({
       let src: THREE.Texture = sceneTarget.texture;
       let sw = sceneTarget.width;
       let sh = sceneTarget.height;
-      const used = mips.filter(m => m.width >= 4 && m.height >= 4);
       used.forEach((mip, i) => {
         downMaterial.uniforms.tSrc!.value = src;
         (downMaterial.uniforms.uTexel!.value as THREE.Vector2).set(1 / sw, 1 / sh);
@@ -1084,19 +1092,24 @@ const StringLights = ({
       compositeMaterial.uniforms.tScene!.value = sceneTarget.texture;
       compositeMaterial.uniforms.tBloom!.value = used[0]?.texture ?? null;
       pass(compositeMaterial, null, true);
+      // Unhide only after the real bloom composite reaches the default framebuffer.
+      if (firstFrame && !renderer.getContext().isContextLost()) {
+        firstFrame = false;
+        canvas.style.visibility = 'visible';
+        performance.mark('portfolio:lights-frame');
+      }
     };
 
     const resize = () => {
-      const rect = host.getBoundingClientRect();
-      const w = Math.max(1, Math.round(rect.width));
-      const h = Math.max(1, Math.round(rect.height));
+      const w = Math.max(1, host.clientWidth);
+      const h = Math.max(1, host.clientHeight);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
       const first = width === 1 && height === 1;
-      if (!first && w === width && h === height) return;
+      const resized = first || w !== width || h !== height;
+      if (!resized && renderer.getPixelRatio() === dpr) return;
       width = w;
       height = h;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      renderer.setPixelRatio(dpr);
-      renderer.setSize(w, h, false);
+      renderer.setDrawingBufferSize(w, h, dpr);
       camera.aspect = w / h;
       dist = h / 2 / Math.tan((camera.fov * Math.PI) / 360);
       camera.position.set(0, 0, dist);
@@ -1111,17 +1124,20 @@ const StringLights = ({
         mh = Math.max(1, Math.floor(mh / 2));
         mip.setSize(mw, mh);
       });
-      const falling = first && introStart === -1;
-      place(falling);
-      if (!falling) for (let i = 0; i < 360; i++) physics(STEP);
-      updateBulbs(clock);
+      used = mips.filter(m => m.width >= 4 && m.height >= 4);
+      if (resized) {
+        const falling = first && introStart === -1;
+        place(falling);
+        if (!falling) for (let i = 0; i < 360; i++) physics(STEP);
+        updateBulbs(clock);
+      }
       dirty = true;
       start();
     };
 
     const loop = (now: number) => {
       raf = 0;
-      if (!visible) return;
+      if (!visible || lost || document.hidden) return;
       const frame = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       clock += frame;
@@ -1150,7 +1166,7 @@ const StringLights = ({
     };
 
     function start() {
-      if (!raf && visible) {
+      if (!raf && visible && !lost && !document.hidden) {
         last = 0;
         raf = requestAnimationFrame(loop);
       }
@@ -1283,12 +1299,20 @@ const StringLights = ({
 
     const observer = new ResizeObserver(resize);
     observer.observe(host);
-    const io = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
-      if (visible) {
+    window.addEventListener('resize', resize);
+    const onVisibility = () => {
+      if (visible && !document.hidden && !lost) {
         dirty = true;
         start();
+      } else {
+        cancelAnimationFrame(raf);
+        raf = 0;
       }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    const io = new IntersectionObserver(entries => {
+      visible = entries.some(entry => entry.isIntersecting);
+      onVisibility();
     });
     io.observe(host);
     canvas.addEventListener('pointerdown', onDown);
@@ -1296,8 +1320,14 @@ const StringLights = ({
     canvas.addEventListener('pointerup', onUp);
     canvas.addEventListener('pointercancel', onUp);
     canvas.addEventListener('pointerleave', onLeave);
-    const onLost = (event: Event) => event.preventDefault();
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      lost = firstFrame = true;
+      canvas.style.visibility = 'hidden';
+      onVisibility();
+    };
     const onRestored = () => {
+      lost = false;
       dirty = true;
       start();
     };
@@ -1313,6 +1343,8 @@ const StringLights = ({
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibility);
       io.disconnect();
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);

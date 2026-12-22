@@ -1,12 +1,19 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import GlowCursor from "./glow-cursor";
+
+const subscribe = () => () => {};
 
 export function ThemeGlowCursor(): ReactNode {
   const { resolvedTheme } = useTheme();
-  const isLight = resolvedTheme === "light";
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
+  const isLight = mounted && resolvedTheme === "light";
 
   return (
     <GlowCursor

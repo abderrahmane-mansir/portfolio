@@ -119,6 +119,15 @@ const TechText = ({
     let layoutKey = '';
     let sizeDirty = true;
     let requestedFont = '';
+    let preparing = 0;
+    // One layout's worth of sprites. Offset, spring and assembly cells remain
+    // per occurrence, since they depend on placement on the global pixel grid.
+    const sprites = new Map();
+    const releaseSprites = () => {
+      for (const image of sprites.values()) image.removeEventListener('contextrestored', invalidateLayout);
+      sprites.clear();
+    };
+    const masks = new WeakMap();
     let word = null;
     let glyphs = [];
     let presence = 0;
@@ -130,7 +139,7 @@ const TechText = ({
     let introClock = 0;
     let introKind = '';
     let introducing = false;
-    let fontsReady = !document.fonts;
+    let fontsReady = false;
     let guideAlpha = 0;
     const kicks = [];
     const press = { x: 0, y: 0, time: 0, index: -1 };
@@ -142,11 +151,6 @@ const TechText = ({
     const invalidateLayout = () => {
       layoutKey = '';
       wakeRef.current();
-    };
-
-    const fontsLoaded = () => {
-      fontsReady = true;
-      invalidateLayout();
     };
 
     const family = s => s.fontFamily || getComputedStyle(container).fontFamily || 'sans-serif';
@@ -171,11 +175,16 @@ const TechText = ({
       const top = glyph.box.y1 - pad;
       const w = glyph.box.x2 - glyph.box.x1 + pad * 2;
       const h = glyph.box.y2 - glyph.box.y1 + pad * 2;
+      const key = glyph.char + (stroke ? ':stroke' : ':fill');
+      const cached = sprites.get(key);
+      if (cached) return { image: cached, left, top };
       const image = document.createElement('canvas');
+      sprites.set(key, image);
       image.addEventListener('contextrestored', invalidateLayout);
       image.width = Math.max(1, Math.ceil(w * dpr));
       image.height = Math.max(1, Math.ceil(h * dpr));
-      const c = image.getContext('2d');
+      // Read the small fill mask in CPU memory, without a GPU readback fence.
+      const c = image.getContext('2d', { willReadFrequently: !stroke });
       if (!c) return { image, left, top };
       c.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
       setFont(c, s, view.size);
@@ -217,11 +226,8 @@ const TechText = ({
       ].join('|');
       if (key === layoutKey && word) return word;
       layoutKey = key;
-      const wanted = fontFor(s, 64);
-      if (document.fonts && wanted !== requestedFont) {
-        requestedFont = wanted;
-        document.fonts.load(wanted, s.text).then(invalidateLayout, invalidateLayout);
-      }
+      releaseSprites();
+      preparing = 0;
 
       const probe = scratchCtx;
       setFont(probe, s, s.fontSize);
@@ -302,8 +308,8 @@ const TechText = ({
           cells: null,
           assembled: 0,
           index: i,
-          fill: sprite(s, next, base, false, ink),
-          dashes: sprite(s, next, base, true, ink)
+          fill: null,
+          dashes: null
         });
       });
       if (dragging >= 0 && glyphs[dragging]?.index !== previous[dragging]?.index) dragging = -1;
@@ -557,7 +563,11 @@ const TechText = ({
       glyph.cells = cells;
       glyph.assembled = 0;
       if (!source || w < 2 || h < 2) return cells;
-      const data = source.getImageData(0, 0, w, h).data;
+      let data = masks.get(art.image);
+      if (!data) {
+        data = source.getImageData(0, 0, w, h).data;
+        masks.set(art.image, data);
+      }
       const gx = Math.floor(art.left / size) * size;
       const gy = Math.floor(art.top / size) * size;
       const cols = Math.ceil((art.left + w / dpr - gx) / size) + 1;
@@ -695,6 +705,21 @@ const TechText = ({
         if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
         if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       }
+      const wanted = fontFor(s, 64);
+      const fontKey = wanted + '|' + s.text;
+      if (fontKey !== requestedFont) {
+        requestedFont = fontKey;
+        fontsReady = !document.fonts || document.fonts.check(wanted, s.text);
+        if (!fontsReady) {
+          const finish = () => {
+            if (!alive || requestedFont !== fontKey) return;
+            fontsReady = true;
+            invalidateLayout();
+          };
+          document.fonts.load(wanted, s.text).then(finish, finish);
+        }
+      }
+      if (!fontsReady) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
       const { ink, accent } = palette(s);
@@ -706,9 +731,27 @@ const TechText = ({
         introClock = 0;
       }
       const introOn = introKind !== 'none' && !reducedMotion && glyphs.length > 0;
-      if (introOn && fontsReady) introClock += dt;
+      if (introOn) introClock += dt;
       const progress = introOn ? clamp01((introClock - INTRO_DELAY) / Math.max(0.3, s.introDuration)) : 1;
       introducing = introOn && progress < 1;
+      // Spend the existing pre-roll preparing a few letters per frame. Never
+      // hold a visible animation frame back to finish a resize or theme change.
+      if (preparing < glyphs.length) {
+        const assemble = introducing && introKind === 'assemble';
+        const deadline = performance.now() + 3;
+        const end = Math.min(preparing + 3, glyphs.length);
+        while (preparing < glyphs.length) {
+          const glyph = glyphs[preparing++];
+          glyph.fill = sprite(s, view, glyph, false, ink);
+          glyph.dashes = sprite(s, view, glyph, true, ink);
+          if (assemble) ensureCells(glyph, view);
+          if (assemble && !progress && preparing < glyphs.length &&
+              (preparing >= end || performance.now() >= deadline)) {
+            raf = requestAnimationFrame(tick);
+            return;
+          }
+        }
+      }
 
       const sweeping = !introducing && s.sweep && !reducedMotion && !pointer.inside && dragging < 0;
       if (sweeping) clock += dt * s.speed;
@@ -845,7 +888,7 @@ const TechText = ({
       }
       glyphs.forEach((glyph, i) => {
         if (introducing && introKind === 'assemble') {
-          ensureCells(glyph, view);
+          if (!glyph.cells) ensureCells(glyph, view);
           if (progress < glyph.assembled) {
             drawAssembling(glyph, progress, accent);
             return;
@@ -960,10 +1003,19 @@ const TechText = ({
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     window.addEventListener('resize', resize, { passive: true });
+    let inView = false;
+    const syncVisibility = () => {
+      visible = inView && !document.hidden;
+      if (!visible) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else wake();
+    };
     const intersectionObserver = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      wake();
+      inView = entry.isIntersecting;
+      syncVisibility();
     });
+    document.addEventListener('visibilitychange', syncVisibility);
     intersectionObserver.observe(container);
     const themeObserver = new MutationObserver(wake);
     for (const node of [document.documentElement, document.body]) {
@@ -971,17 +1023,18 @@ const TechText = ({
     }
     const schemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
     schemeQuery?.addEventListener?.('change', wake);
-    if (document.fonts) document.fonts.ready.then(fontsLoaded, fontsLoaded);
 
     resize();
 
     return () => {
       alive = false;
+      releaseSprites();
       cancelAnimationFrame(raf);
       wakeRef.current = () => {};
       resizeObserver.disconnect();
       window.removeEventListener('resize', resize);
       intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', syncVisibility);
       themeObserver.disconnect();
       schemeQuery?.removeEventListener?.('change', wake);
       container.style.cursor = '';

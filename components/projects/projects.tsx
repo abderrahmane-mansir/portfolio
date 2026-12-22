@@ -22,6 +22,7 @@ export type Project = {
   stack: [string, string][];
   meta: string;
   palette: string;
+  video?: string;
   link?: { url: string; label: string };
 };
 
@@ -88,6 +89,7 @@ const PROJECTS: Project[] = [
     ],
     meta: "AI Software Developer · Nov 2025 – Apr 2026",
     palette: "from-teal-100 via-emerald-200 to-lime-100 text-emerald-900",
+    video: "/projects/mojib.mp4",
     link: { url: "https://mojib.online/", label: "Visit Mojib" },
   },
   {

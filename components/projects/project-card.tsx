@@ -17,16 +17,27 @@ export function ProjectCard({
       trigger={
         <>
           <span
-            className={`project-card__image relative block aspect-video w-full rounded-2xl bg-linear-to-br ${project.palette}`}
+            className={`project-card__image relative block aspect-video w-full overflow-hidden rounded-2xl bg-linear-to-br ${project.palette}`}
             aria-hidden
           >
-            <span className="project-card__image-inner grid place-items-center">
-              <span className="grid aspect-square w-2/5 place-items-center rounded-full border border-white/60 bg-white/20 shadow-[0_0_0_24px_#ffffff25,0_0_0_48px_#ffffff20]">
-                <span className="grid size-3/4 place-items-center rounded-[30%] border border-white/80 bg-white/75 shadow-xl">
-                  <span className="size-1/2">{icon}</span>
+            {project.video ? (
+              <video
+                src={project.video}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="size-full object-cover"
+              />
+            ) : (
+              <span className="project-card__image-inner grid place-items-center">
+                <span className="grid aspect-square w-2/5 place-items-center rounded-full border border-white/60 bg-white/20 shadow-[0_0_0_24px_#ffffff25,0_0_0_48px_#ffffff20]">
+                  <span className="grid size-3/4 place-items-center rounded-[30%] border border-white/80 bg-white/75 shadow-xl">
+                    <span className="size-1/2">{icon}</span>
+                  </span>
                 </span>
               </span>
-            </span>
+            )}
           </span>
           <span className="flex w-full items-center justify-between gap-3 px-1 pb-2">
             <span>

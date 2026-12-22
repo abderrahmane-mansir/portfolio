@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import FlexCarousel from "./flex-carousel";
 
 import Image from "next/image";
@@ -43,6 +43,7 @@ function PolaroidCard({
   index: number;
 }): ReactNode {
   const ref = useRef<HTMLDivElement | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 220, damping: 18, mass: 0.6 });
@@ -99,14 +100,26 @@ function PolaroidCard({
       }}
       className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border-2 border-neutral-300/40 bg-white p-1 pb-2 sm:border-4 sm:p-2 sm:pb-4 dark:border-white/15 dark:bg-neutral-900"
     >
-      <div className="relative h-full overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-800">
+      <div className="relative h-full overflow-hidden rounded-xl bg-neutral-200/70 dark:bg-neutral-800">
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 bg-neutral-200/80 transition-opacity duration-500 dark:bg-neutral-800 ${
+            loaded ? "pointer-events-none opacity-0" : "animate-pulse opacity-100"
+          }`}
+        />
         <Image
           src={photo.src}
           alt={photo.alt}
           fill
           unoptimized
-          loading="eager"
-          className="object-cover"
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          className={`object-cover transition-all duration-700 ease-out ${
+            loaded
+              ? "scale-100 opacity-100 blur-0"
+              : "scale-[1.03] opacity-0 blur-sm"
+          }`}
         />
       </div>
     </motion.div>

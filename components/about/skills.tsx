@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { PlushTiles } from "./plush-tiles";
+import { Agents } from "./agents";
 import { SkillsBackdrop } from "./skills-backdrop";
 
 const SKILLS = [
@@ -125,6 +126,7 @@ export function Skills(): ReactNode {
           </li>
         ))}
       </PlushTiles>
+      <Agents />
       <h3 className="mt-6 text-[15px] font-semibold tracking-tight">Awards</h3>
       <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 flex items-center gap-4 rounded-3xl border p-5 text-sm sm:text-[15px]">
         <Trophy

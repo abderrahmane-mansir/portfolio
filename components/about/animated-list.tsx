@@ -50,7 +50,7 @@ export function AnimatedList({
         >
           {items.map((item, index) => (
             <motion.li
-              key={item.title}
+              key={`${item.title}-${index}`}
               className="border-foreground/10 relative flex h-20 items-center rounded-2xl border bg-white shadow-sm dark:bg-black"
               initial={reduced ? false : { opacity: 0, scale: 0.82, y: 12 }}
               whileInView={{ opacity: 1, scale: 1, y: 0 }}

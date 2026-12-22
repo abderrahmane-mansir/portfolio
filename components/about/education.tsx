@@ -30,7 +30,7 @@ const ENTRIES = [
     label: "BTS · Multimedia and Web",
     title: "Higher Technician Certificate in Multimedia and Web Conception",
     period: "2022 – 2024",
-    logo: <OrganizationLogo file="bts.png" />,
+    logo: <OrganizationLogo file="bts.jpg" />,
     summary:
       "My Brevet de Technicien Supérieur (BTS) focused on multimedia and web design. During this period, I also completed two internships at ROOD Media.",
   },

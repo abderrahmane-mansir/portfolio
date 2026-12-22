@@ -64,6 +64,7 @@ const PROJECTS: Project[] = [
     ],
     meta: "PyTorch · Behavior cloning · 3D simulation",
     palette: "from-sky-100 via-blue-200 to-indigo-200 text-blue-900",
+    video: "/projects/Self-Driving Car.mp4",
     link: {
       url: "https://github.com/abderrahmane-mansir/3D_Self_Drive_Car",
       label: "View code on GitHub",

@@ -106,8 +106,20 @@ export function createMetadata({
 }): Metadata {
   const url = `${siteConfig.url}${path}`;
   const resolvedTitle =
-    absoluteTitle ?? (title ? `${title} | ${siteConfig.name}` : siteConfig.name);
+    absoluteTitle ??
+    (title ? `${title} | ${siteConfig.name}` : siteConfig.name);
   const resolvedDescription = description ?? siteConfig.description;
+  // The root route gets its hashed image URLs from Next's file conventions.
+  // Nested pages define their own metadata and need an explicit image.
+  const preview = image ?? (path === "/" ? undefined : "/opengraph-image");
+  const images = preview && [
+    {
+      url: preview,
+      width: 1200,
+      height: 630,
+      alt: image ? resolvedTitle : "Abderrahmane Mansir — AI Engineer",
+    },
+  ];
 
   return {
     ...(absoluteTitle
@@ -123,21 +135,13 @@ export function createMetadata({
       title: resolvedTitle,
       description: resolvedDescription,
       url,
-      ...(image && {
-        images: [
-          {
-            url: image,
-            width: 1200,
-            height: 630,
-            alt: resolvedTitle,
-          },
-        ],
-      }),
+      ...(images && { images }),
     },
     twitter: {
+      card: "summary_large_image",
       title: resolvedTitle,
       description: resolvedDescription,
-      ...(image && { images: [image] }),
+      ...(images && { images }),
     },
     ...(noIndex && {
       robots: {

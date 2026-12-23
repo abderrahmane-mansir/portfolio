@@ -129,7 +129,7 @@ function AwardCard({ award: a }: { award: (typeof awards)[number] }) {
       type="button"
       className={styles.card}
       data-disable-splash-cursor
-      aria-label={`${a.title}, ${a.school}, ${a.place}. ${back ? a.project + ". Show photo" : "Show award details"}`}
+      aria-label={`${a.title}, ${a.school}, ${a.place}. ${back ? "Show award details" : a.project + ". Show photo"}`}
       aria-pressed={back}
       onPointerDown={(e) => {
         if (e.button !== 0 || grip.current) return;
@@ -159,28 +159,10 @@ function AwardCard({ award: a }: { award: (typeof awards)[number] }) {
     >
       <motion.span className={styles.shadow} style={{ scaleX: spread }} />
       <motion.span className={styles.rotor} style={{ transform }}>
-        <span className={styles.face} aria-hidden={back}>
-          <Image
-            src={a.photo}
-            alt={a.title + " award ceremony"}
-            fill
-            sizes="(max-width:639px) 46vw, 272px"
-            draggable={false}
-            className="object-cover"
-          />
-          <span className={styles.hint}>
-            <Rotate3D size={16} />
-            Flip
-          </span>
-          <motion.span
-            className={styles.glare}
-            style={{ background: glare, opacity: sheen }}
-          />
-        </span>
         <span
-          className={styles.face + " " + styles.back}
+          className={styles.face + " " + styles.details}
           data-metal={a.metal}
-          aria-hidden={!back}
+          aria-hidden={back}
         >
           <span className={styles.copy}>
             <span className={styles.logo}>
@@ -204,6 +186,23 @@ function AwardCard({ award: a }: { award: (typeof awards)[number] }) {
             className={styles.cup}
             unoptimized
           />
+          <FlipHint />
+          <motion.span
+            className={styles.glare}
+            style={{ background: glare, opacity: sheen }}
+          />
+        </span>
+        <span className={styles.face + " " + styles.photo} aria-hidden={!back}>
+          <Image
+            src={a.photo}
+            alt={a.title + " award ceremony"}
+            fill
+            sizes="(max-width:639px) 46vw, 272px"
+            draggable={false}
+            className="object-cover"
+          />
+
+          <FlipHint />
           <motion.span
             className={styles.glare}
             style={{ background: glare, opacity: sheen }}
@@ -213,6 +212,15 @@ function AwardCard({ award: a }: { award: (typeof awards)[number] }) {
     </button>
   );
 }
+function FlipHint() {
+  return (
+    <span className={styles.hint} aria-hidden="true">
+      <Rotate3D size={16} />
+      Flip
+    </span>
+  );
+}
+
 export function Awards() {
   return (
     <div className="grid grid-cols-2 gap-2.5 sm:gap-4">

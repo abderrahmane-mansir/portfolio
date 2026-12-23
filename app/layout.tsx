@@ -61,6 +61,7 @@ export default function RootLayout({
           }}
         />
         <script dangerouslySetInnerHTML={{ __html: introBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: process.env.ORB_SCRIPT! }} />
         <Providers>
           <div className="site-frame site-frame--top" aria-hidden="true" />
           <div className="site-frame site-frame--left" aria-hidden="true" />

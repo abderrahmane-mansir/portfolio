@@ -16,16 +16,27 @@ export function PortfolioIntro() {
     const gradient = document.querySelector(".gradient-ascii-canvas");
     const end = () => window.dispatchEvent(new Event("portfolio:intro-end"));
     let cancelled = false;
+    let delay = 0;
     let exit = 0;
     let frame = 0;
     const cancelReadiness = () => {
       cancelled = true;
+      clearTimeout(delay);
       clearTimeout(exit);
       cancelAnimationFrame(frame);
       gradient?.removeEventListener("portfolio:frame", resolveFrame);
     };
     window.addEventListener("portfolio:intro-dismissed", cancelReadiness, {
       once: true,
+    });
+    const minimum = new Promise<void>((resolve) => {
+      const start =
+        performance.getEntriesByName("portfolio:intro-start")[0]?.startTime ??
+        0;
+      delay = window.setTimeout(
+        resolve,
+        Math.max(0, start + 1500 - performance.now())
+      );
     });
     const ready = new Promise<void>((resolve) => {
       frame = requestAnimationFrame(() => resolve());
@@ -49,7 +60,13 @@ export function PortfolioIntro() {
         `500 20px ${getComputedStyle(hero).fontFamily}`,
         "Abderrahmane Mansir"
       );
-    void Promise.allSettled([font, ready, image?.decode(), shader]).then(() => {
+    void Promise.allSettled([
+      minimum,
+      font,
+      ready,
+      image?.decode(),
+      shader,
+    ]).then(() => {
       if (cancelled || !root.dataset.portfolioIntro) return;
       performance.mark("portfolio:hero-ready");
       root.dataset.portfolioIntro = "leaving";
@@ -64,8 +81,7 @@ export function PortfolioIntro() {
   }, []);
 
   return (
-    <div className="portfolio-intro absolute inset-x-6 sm:inset-x-10">
-      <div aria-hidden="true" className="intro-orb" />
+    <div className="portfolio-intro">
       <div aria-hidden="true" className="intro-copy min-w-0">
         <p className="intro-question">Who is Abderrahmane Mansir?</p>
         <div className="intro-reply">

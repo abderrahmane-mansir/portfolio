@@ -7,13 +7,14 @@ export const introBootstrap = `(() => {
     const root = document.documentElement;
     root.dataset.portfolioIntro = 'active';
     const stop = () => {
+      const origin = document.querySelector('portfolio-orb')?.getBoundingClientRect();
       delete root.dataset.portfolioIntro;
       clearTimeout(timer);
       document.removeEventListener('click', skip, true);
       document.removeEventListener('keydown', escape);
       window.removeEventListener('pagehide', stop);
       window.removeEventListener('portfolio:intro-end', stop);
-      window.dispatchEvent(new Event('portfolio:intro-dismissed'));
+      window.dispatchEvent(new CustomEvent('portfolio:intro-dismissed', {detail: origin}));
     };
     const skip = e => { if (e.target.closest('[data-skip-intro],a')) stop(); };
     const escape = e => { if (e.key === 'Escape') stop(); };

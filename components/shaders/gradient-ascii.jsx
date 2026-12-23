@@ -1,5 +1,6 @@
 "use client";
 
+import { isLimitedMobile } from "./mobile-budget";
 import { useEffect, useRef } from "react";
 import "./GradientASCII.css";
 
@@ -742,7 +743,7 @@ const GradientASCII = ({
       const s = settingsRef.current;
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, isLimitedMobile() ? 1.5 : 2);
       const width = Math.max(1, Math.round(view.width * view.ratio));
       const height = Math.max(1, Math.round(view.height * view.ratio));
       if (fieldTarget.width && canvas.width === width && canvas.height === height) return;

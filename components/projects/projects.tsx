@@ -64,7 +64,7 @@ const PROJECTS: Project[] = [
     ],
     meta: "PyTorch · Behavior cloning · 3D simulation",
     palette: "from-sky-100 via-blue-200 to-indigo-200 text-blue-900",
-    video: "/projects/Self-Driving Car.mp4",
+    video: "/projects/driving-preview.mp4",
     link: {
       url: "https://github.com/abderrahmane-mansir/3D_Self_Drive_Car",
       label: "View code on GitHub",
@@ -90,7 +90,7 @@ const PROJECTS: Project[] = [
     ],
     meta: "AI Software Developer · Nov 2025 – Apr 2026",
     palette: "from-teal-100 via-emerald-200 to-lime-100 text-emerald-900",
-    video: "/projects/mojib.mp4",
+    video: "/projects/mojib-preview.mp4",
     link: { url: "https://mojib.online/", label: "Visit Mojib" },
   },
   {

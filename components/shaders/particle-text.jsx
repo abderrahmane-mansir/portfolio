@@ -1,5 +1,6 @@
 "use client";
 
+import { isLimitedMobile } from "./mobile-budget";
 import { useEffect, useRef } from "react";
 import "./ParticleText.css";
 
@@ -159,7 +160,7 @@ const ParticleText = ({
       [s.text, s.fontSize, s.fontWeight, family(s), s.density].join("|");
     const sizeKey = () => {
       const rect = container.getBoundingClientRect();
-      return `${Math.floor(rect.width)}x${Math.floor(rect.height)}@${Math.min(window.devicePixelRatio || 1, 2)}`;
+      return `${Math.floor(rect.width)}x${Math.floor(rect.height)}@${Math.min(window.devicePixelRatio || 1, isLimitedMobile() ? 1.5 : 2)}`;
     };
 
     const toRgb = (value) => {
@@ -612,7 +613,7 @@ const ParticleText = ({
 
       if (nextWidth <= 0 || nextHeight <= 0) return;
 
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, isLimitedMobile() ? 1.5 : 2);
       const resolvedFamily = family(s);
       let resolvedSize = resolveFontSize(
         s.fontSize,
@@ -674,7 +675,7 @@ const ParticleText = ({
         offscreen.height
       );
       const targets = [];
-      const sampleStep = Math.max(2, Math.floor(s.density));
+      const sampleStep = Math.max(2, Math.floor(s.density)) + (isLimitedMobile() ? 1 : 0);
 
       for (let y = 0; y < offscreen.height; y += sampleStep) {
         for (let x = 0; x < offscreen.width; x += sampleStep) {

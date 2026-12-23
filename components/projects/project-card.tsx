@@ -1,3 +1,4 @@
+import { ProjectVideo } from "./project-video";
 import type { ReactNode } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { DetailDialog } from "@/components/ui/detail-dialog";
@@ -21,14 +22,7 @@ export function ProjectCard({
             aria-hidden
           >
             {project.video ? (
-              <video
-                src={project.video}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="size-full object-cover"
-              />
+              <ProjectVideo src={project.video} />
             ) : (
               <span className="project-card__image-inner grid place-items-center">
                 <span className="grid aspect-square w-2/5 place-items-center rounded-full border border-white/60 bg-white/20 shadow-[0_0_0_24px_#ffffff25,0_0_0_48px_#ffffff20]">

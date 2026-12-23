@@ -1,5 +1,6 @@
 import { FooterGem } from "@/components/contact/footer-gem";
 import { introBootstrap } from "@/components/hero/intro-bootstrap";
+import { AnimatedFavicon } from "@/components/layout/animated-favicon";
 import { Nav } from "@/components/layout/nav";
 import { PageBackdrop } from "@/components/layout/page-backdrop";
 import { Providers } from "@/components/layout/providers";
@@ -62,6 +63,7 @@ export default function RootLayout({
         />
         <script dangerouslySetInnerHTML={{ __html: introBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: process.env.ORB_SCRIPT! }} />
+        <AnimatedFavicon />
         <Providers>
           <div className="site-frame site-frame--top" aria-hidden="true" />
           <div className="site-frame site-frame--left" aria-hidden="true" />

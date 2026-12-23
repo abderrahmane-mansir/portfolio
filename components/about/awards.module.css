@@ -1,0 +1,157 @@
+.card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/2;
+  min-height: 122px;
+  container-type: inline-size;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  border-radius: clamp(12px, 3vw, 17px);
+}
+.card:active {
+  cursor: grabbing;
+}
+.card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+.shadow {
+  position: absolute;
+  inset: 14% 8% 0;
+  background: #0004;
+  filter: blur(18px);
+  border-radius: inherit;
+}
+.rotor,
+.face,
+.glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.rotor {
+  transform-style: preserve-3d;
+}
+.face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  background: #19191b;
+  color: white;
+}
+.hint {
+  position: absolute;
+  bottom: 4cqw;
+  right: 4cqw;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 30px;
+  background: #08080990;
+  backdrop-filter: blur(10px);
+  border: 1px solid #fff5;
+  font-size: 11px;
+  font-weight: 500;
+}
+.back {
+  --metal: #ffd776;
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  padding: 6cqw;
+  text-align: left;
+  background:
+    radial-gradient(
+      ellipse at 84% 42%,
+      color-mix(in srgb, var(--metal) 23%, transparent),
+      transparent 58%
+    ),
+    #171619;
+  box-shadow: inset 0 0 0 1px #ffffff28;
+}
+.back[data-metal="bronze"] {
+  --metal: #f7ac79;
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 58%;
+  font-size: 6.5cqw;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.logo {
+  position: relative;
+  width: 18cqw;
+  height: 11cqw;
+  background: white;
+  border-radius: 2cqw;
+  overflow: hidden;
+}
+.logo img {
+  padding: 1cqw;
+}
+.back[data-metal="bronze"] .logo img {
+  transform: scale(1.8);
+}
+.place {
+  margin: 4cqw 0 2cqw;
+  color: var(--metal);
+  text-transform: uppercase;
+  font-size: clamp(10px, 2.6cqw, 15px);
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+.project {
+  margin-top: 3cqw;
+  font-size: clamp(11px, 3cqw, 17px);
+  line-height: 1.28;
+  color: #eeeae4;
+  letter-spacing: -0.01em;
+}
+.cup {
+  width: 42%;
+  height: auto;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 3cqw 2cqw #0006);
+}
+
+@container (width < 240px) {
+  .hint {
+    padding: 4px;
+    font-size: 0;
+    gap: 0;
+  }
+  .back {
+    padding: 5cqw;
+  }
+  .copy {
+    width: 100%;
+    font-size: clamp(12px, 7.5cqw, 16px);
+  }
+  .logo {
+    width: 24cqw;
+    height: 15cqw;
+  }
+  .place {
+    margin: 2cqw 0;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+  .project {
+    margin-top: 2cqw;
+    font-size: 10px;
+    line-height: 1.15;
+  }
+  .cup {
+    position: absolute;
+    top: 2cqw;
+    right: 5cqw;
+    width: 25cqw;
+  }
+}

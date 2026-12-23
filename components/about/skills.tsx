@@ -7,10 +7,10 @@ import {
   Server,
   Container,
   LayoutTemplate,
-  Trophy,
 } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { PlushTiles } from "./plush-tiles";
+import { Awards } from "./awards";
 import { Agents } from "./agents";
 import { SkillsBackdrop } from "./skills-backdrop";
 
@@ -128,30 +128,7 @@ export function Skills(): ReactNode {
       </PlushTiles>
       <Agents />
       <h3 className="mt-6 text-[15px] font-semibold tracking-tight">Awards</h3>
-      <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 flex items-center gap-4 rounded-3xl border p-5 text-sm sm:text-[15px]">
-        <Trophy
-          aria-hidden="true"
-          className="size-6 shrink-0 text-amber-600 dark:text-amber-400"
-        />
-        <div>
-          <p className="font-medium">First place · Vibe Coding Hackathon</p>
-          <p className="text-foreground/70">
-            AI-Powered Cancer Support Platform
-          </p>
-        </div>
-      </div>
-            <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 flex items-center gap-4 rounded-3xl border p-5 text-sm sm:text-[15px]">
-        <Trophy
-          aria-hidden="true"
-          className="size-6 shrink-0 text-amber-900 dark:text-amber-900"
-        />
-        <div>
-          <p className="font-medium">Third place · Ethical AI Hackathon</p>
-          <p className="text-foreground/70">
-            Cyber Security Threat Detection with AI
-          </p>
-        </div>
-      </div>
+      <Awards />
     </div>
   );
 }

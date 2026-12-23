@@ -85,6 +85,7 @@ export const baseMetadata: Metadata = {
     title: `${siteConfig.name} — ${siteConfig.role}`,
     description: siteConfig.description,
   },
+  icons: { icon: { url: "/favicon.png", type: "image/png", sizes: "64x64" } },
   manifest: "/site.webmanifest",
 };
 
